@@ -1,0 +1,48 @@
+{
+  "dataset": "AU Small Finance Bank public facts",
+  "source_class": "PUBLIC_SOURCE",
+  "records": [
+    {
+      "type": "domain",
+      "value": "au.bank.in",
+      "description": "Current website domain named in the bank's stock-exchange notice.",
+      "source_name": "Press report of the NSE announcement",
+      "source_url": "https://www.investywise.com/au-small-finance-bank-website-domain-name-change/?amp=1",
+      "collected_on": "2026-12-17",
+      "source_reliability": "reliable",
+      "confidence": "High"
+    },
+    {
+      "type": "domain",
+      "value": "aubank.in",
+      "description": "Previous website domain, kept active during the transition according to the report.",
+      "source_name": "Press report of the NSE announcement",
+      "source_url": "https://www.investywise.com/au-small-finance-bank-website-domain-name-change/?amp=1",
+      "collected_on": "2026-12-17",
+      "source_reliability": "reliable",
+      "confidence": "High"
+    },
+    {
+      "type": "web_application",
+      "value": "https://www.au.bank.in",
+      "description": "Official website address after the move to the .bank.in domain required by the RBI.",
+      "source_name": "Press report of the NSE announcement",
+      "source_url": "https://www.investywise.com/au-small-finance-bank-website-domain-name-change/?amp=1",
+      "collected_on": "2026-12-17",
+      "source_reliability": "reliable",
+      "confidence": "High",
+      "related_to": "au.bank.in"
+    },
+    {
+      "type": "web_application",
+      "value": "https://www.aubank.in",
+      "description": "Previous website address named in the same report.",
+      "source_name": "Press report of the NSE announcement",
+      "source_url": "https://www.investywise.com/au-small-finance-bank-website-domain-name-change/?amp=1",
+      "collected_on": "2026-12-17",
+      "source_reliability": "reliable",
+      "confidence": "High",
+      "related_to": "aubank.in"
+    }
+  ]
+}

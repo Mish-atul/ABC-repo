@@ -1,0 +1,40 @@
+# secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+# local state, evidence, databases, scan output, model weights
+var/
+*.db
+*.db-wal
+*.db-shm
+*.log
+evidence-export/
+scan-output/
+models/weights/
+*.gguf
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+# node
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+*.tsbuildinfo
+# cloud caches and editors
+.aws/
+.terraform/
+*.tfstate*
+.vscode/
+.idea/
+.DS_Store
+# the owner's planning document is kept out of this public repository
+KavachSetu_Three_Phase_Build_Plan.md

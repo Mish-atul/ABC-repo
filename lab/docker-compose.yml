@@ -1,0 +1,16 @@
+# Deliberately vulnerable target. Loopback only: never publish this to 0.0.0.0.
+name: kavachsetu-lab
+services:
+  juice-shop:
+    image: bkimminich/juice-shop:v20.5.0@sha256:4ad6595d7d2163136f8e54aaf6a38dea37aa1d470f46cd4da1160e659f6ccccd
+    container_name: kavachsetu-juice-shop
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks: [lab]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 512m
+    restart: "no"
+networks:
+  lab:
+    driver: bridge

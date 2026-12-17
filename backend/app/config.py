@@ -1,0 +1,50 @@
+"""Typed settings. Invalid configuration stops startup without echoing values."""
+
+import sys
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field, ValidationError
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="KAV_", env_file=ROOT / ".env", extra="ignore")
+
+    # Other environments arrive with their own deployment stage; unknown values are rejected.
+    environment: Literal["local"] = "local"
+    database_url: str = f"sqlite:///{(ROOT / 'var' / 'kavachsetu.db').as_posix()}"
+    session_hours: int = Field(8, ge=1, le=24)
+    reauth_minutes: int = Field(5, ge=1, le=30)
+    cookie_secure: bool = False
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    login_max_failures: int = Field(5, ge=3, le=20)
+    login_window_seconds: int = Field(300, ge=30)
+
+    # Server-enforced ceilings. A scope may be stricter, never looser.
+    hard_max_requests_per_job: int = Field(500, ge=1, le=2000)
+    hard_min_delay_ms: int = Field(20, ge=0)
+    max_response_bytes: int = Field(5_000_000, ge=1024)
+    request_timeout_seconds: float = Field(10, gt=0, le=60)
+    latency_stop_seconds: float = Field(5, gt=0)
+    max_evidence_chars: int = Field(8000, ge=256)
+    absent_scans_before_retired: int = Field(3, ge=2)
+    max_pause_seconds: int = Field(1800, ge=1)
+
+    def resolved_database_url(self) -> str:
+        prefix = "sqlite:///./"
+        if self.database_url.startswith(prefix):
+            return f"sqlite:///{(ROOT / self.database_url[len(prefix) :]).as_posix()}"
+        return self.database_url
+
+
+@lru_cache
+def get_settings() -> Settings:
+    try:
+        return Settings()
+    except ValidationError as exc:
+        fields = ", ".join("KAV_" + str(e["loc"][0]).upper() + f" ({e['msg']})" for e in exc.errors())
+        sys.exit(f"Invalid configuration: {fields}")
