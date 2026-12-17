@@ -51,7 +51,7 @@ R49,P2-I,AI-drafted remarks that need analyst approval,,,not started
 R50,P3-G,Scheduler and storage and model adapters for portability,config.py,,partial: settings only
 R51,18.5,Fits an 8 GB MacBook Air M1,,memory figures in TEST_RESULTS,partial: measured on Windows only
 R52,19.22,Reports,api/inventory.py CSV,test_exports_follow_filters_and_are_audited,partial: CSV export only
-R53,20.22,Continuous integration,.github/workflows/quality.yml,,written; no run recorded yet
+R53,20.22,Continuous integration,.github/workflows/quality.yml,run 50013440935 passed on Linux and macOS arm64 and Windows,implemented
 R54,25,Free hosted demo,,,not started: needs owner approval
 R55,26; P3-H,AWS deployment under account rules,,,not started: needs owner approval
 R56,P3-J,Written-approval gate for real assessment,scope_guard.py,test_unsafe_scopes_are_rejected; test_future_authorised_scope_rules,blocked by design; workflow not started

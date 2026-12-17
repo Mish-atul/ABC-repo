@@ -15,6 +15,7 @@ Run on 17 December 2026 by the coding agent (Claude Opus 5.5).
 | Lab ground truth | `test-lab` | 2 passed |
 | Interface components | `test` | 7 passed |
 | Browser workflows, layout and accessibility | `e2e` | 25 passed |
+| Quality gate in CI on Linux, macOS (Apple Silicon) and Windows | [run 50013440935](https://github.com/Mish-atul/ABC-repo/actions/runs/50013440935) | Pass |
 | Known vulnerabilities in dependencies | `pip-audit`, `npm audit` | None found |
 
 ## What each level covers
@@ -65,4 +66,4 @@ Two early browser-test failures were mistakes in the tests themselves (an ambigu
 
 ## Not tested
 
-The CI workflow (it runs on the first push), MacBook Air M1 memory, PostgreSQL, Safari and Firefox, screen readers, a human analyst walkthrough, long soak runs, a full disk, and data sets larger than the lab.
+MacBook Air M1 memory, PostgreSQL, Safari and Firefox, screen readers, a human analyst walkthrough, long soak runs, a full disk, and data sets larger than the lab.

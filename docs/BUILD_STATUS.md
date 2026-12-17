@@ -8,7 +8,7 @@ Last updated 17 December 2026. Package names follow the owner's three-phase buil
 
 | Package | State | Open |
 |---|---|---|
-| P1-A Repository baseline | Accepted on Windows | Memory test on a MacBook Air M1 with 8 GB |
+| P1-A Repository baseline | Accepted on Windows; CI passes on Apple Silicon | Memory test on a MacBook Air M1 with 8 GB |
 | P1-B Data model | Accepted on SQLite | PostgreSQL has not been run |
 | P1-C ScopeGuard and controls | Accepted | None |
 | P1-D Local lab | Accepted | None |
