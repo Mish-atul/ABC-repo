@@ -4,22 +4,22 @@ R02,0.1.2,Evidence-backed inventory of external assets,store.py; discovery/scann
 R03,0.1.3,Identify websites and web applications,discovery/scanner.py,test_lab_ground_truth_and_repeatability,implemented
 R04,1.12; P1-G,Identify endpoints and APIs with basis and evidence,discovery/parsers.py; api/inventory.py,test_openapi_parsing; test_lab_verification_separates_real_routes_from_catch_all,implemented
 R05,1.9,Certificate inventory from Certificate Transparency exports,importers.py,test_certificate_import,implemented
-R06,1.9; P1-F,DNS observations including CNAME chains,,,not started
-R07,1.10,IP and ASN enrichment; cloud and CDN candidates,discovery/scanner.py,test_low_impact_scan_builds_evidence_backed_inventory,partial: IP address only
+R06,1.9; P1-F,DNS observations including CNAME chains,discovery/dns_adapter.py,test_dns_observations,implemented
+R07,1.10,IP and ASN enrichment; cloud and CDN candidates,importers.py,test_network_import_only_enriches_known_addresses,implemented by import
 R08,0.1.4; 5.4,Ownership attribution with evidence and labelled confidence,api/inventory.py review,test_review_merge_and_notes,implemented: analyst decision
 R09,0.1.5; 1.14,Environment classification with Unknown,discovery/environment.py,test_environment_rules,implemented
 R10,0.1.6; 1.13,Technology and version detection without invented versions,discovery/fingerprint.py,test_fingerprint_versions_are_never_invented; test_conflicting_versions_lower_confidence,implemented
-R11,0.1.6; P2-B,Deterministic CVE matching,,,not started
-R12,P2-A,"NVD, KEV, EPSS and advisory ingestion",,,not started
-R13,0.1.7; P2-C,False-positive reduction including backports,,,not started
-R14,0.1.8; P2-D,Measured false negatives on labelled data,tests/test_lab.py,test_lab_ground_truth_and_repeatability,partial: route ground truth only
-R15,0.1.9; P2-G,Third-party relationships with evidence,discovery/scanner.py,test_low_impact_scan_builds_evidence_backed_inventory,partial: external references only
-R16,0.1.10; P2-H,Threat-intelligence import and correlation,,,not started
-R17,0.1.11; P3-A,Attack-surface graph,,,not started
-R18,P3-B; 2.15,Explainable deterministic risk score,,,not started
-R19,P3-C,ChokePoint analysis,,,not started
-R20,0.1.12; P3-D,What-if remediation that never changes live data,,,not started
-R21,0.1.13; P3-E,48-hour monitoring with approval and kill-switch checks,,,not started
+R11,0.1.6; P2-B,Deterministic CVE matching,intel/matching.py,test_backport_states; test_prerequisites,implemented
+R12,P2-A,"NVD, KEV, EPSS and advisory ingestion",intel/feeds.py,test_recorded_feeds_parse_with_provenance,implemented
+R13,0.1.7; P2-C,False-positive reduction including backports,intel/matching.py,test_labelled_evaluation_does_not_regress,implemented
+R14,0.1.8; P2-D,Measured false negatives on labelled data,intel/evaluate.py,test_labelled_evaluation_does_not_regress,implemented on a small set
+R15,0.1.9; P2-G,Third-party relationships with evidence,intel/refresh.py,test_third_party_concentration_and_review,implemented
+R16,0.1.10; P2-H,Threat-intelligence import and correlation,importers.py; intel/correlate.py,test_indicator_import_rules; test_lookalike_domains,implemented
+R17,0.1.11; P3-A,Attack-surface graph,graph.py; Graph.tsx,test_graph_edges_have_evidence_and_snapshots_repeat,implemented
+R18,P3-B; 2.15,Explainable deterministic risk score,intel/risk.py,test_risk_is_transparent_and_handles_missing_values,implemented
+R19,P3-C,ChokePoint analysis,graph.py,test_minimum_cut_agrees_with_brute_force,implemented
+R20,0.1.12; P3-D,What-if remediation that never changes live data,graph.py,test_simulation_never_changes_live_data,implemented
+R21,0.1.13; P3-E,48-hour monitoring with approval and kill-switch checks,jobs.py,test_accelerated_two_cycles; test_schedule_obeys_every_control,implemented; simulated clock
 R22,0.1.14; 19,Professional SOC interface on real data,frontend/src,e2e/01-workflow; e2e/02-layout,implemented for Phase 1 screens; human review open
 R23,0.4; 3.2,Default-deny scope enforcement before every request,scope_guard.py,test_scope_guard.py,implemented
 R24,3.2,Label-boundary host matching,normalise.py,test_host_match_respects_label_boundaries,implemented
@@ -32,7 +32,7 @@ R30,1.6,Preview shows exact targets before a scan,api/operations.py,test_preview
 R31,2.2; P1-D,Self-hosted lab pinned and bound to loopback,lab/docker-compose.yml,docker inspect in TEST_RESULTS,implemented
 R32,2.5; P1-E,Public seed records separate and labelled and never contacted,importers.py; Shell.tsx,public seed import is labelled and cannot be scanned,implemented
 R33,3.4; 1.15,Secrets redacted before storage,redaction.py,test_secrets_are_redacted; test_secrets_never_reach_the_database,implemented
-R34,1.15; 3.4,Evidence retention and deletion rules,,,not started
+R34,1.15; 3.4,Evidence retention and deletion rules,store.py,test_retention_keeps_evidence_in_use,implemented
 R35,3.5,Collected content treated as untrusted data,React text rendering; main.py CSP,collected content is rendered as text,implemented; model prompts not started
 R36,3.6,Audit trail with reasons and correlation IDs,store.py; migrations/0002,test_audit_is_append_only; test_correlation_links_response_to_audit,implemented
 R37,1.5,Login and sessions and throttling and reauthentication,api/deps.py,test_login_throttle_also_blocks_the_right_password; test_scope_creation_needs_recent_password_and_lab_workspace,implemented
@@ -40,18 +40,18 @@ R38,1.5,Six roles enforced by the API,api/deps.py,test_role_matrix; test_every_d
 R39,5.1; 20.7,Workspace isolation,api/deps.py,test_workspaces_are_isolated,implemented
 R40,5.5; 1.18,Snapshots and change detection and repeated absence,discovery/snapshots.py,test_changes_and_repeated_absence,implemented
 R41,5.1; 20.17,Migrations and backup and restore,manage.py; migrations,test_operations.py,implemented on SQLite
-R42,5.1,PostgreSQL support,db.py,,not tested
+R42,5.1,PostgreSQL support,db.py,whole suite on PostgreSQL 16,implemented
 R43,7.4,Consistent error format without internal details,main.py,test_errors_headers_and_health,implemented
 R44,19.26,Server-side filters and sort and paging kept in the URL,ListPage.tsx; api/listing.py,test_paging_is_complete_and_stable; filters reach the API,implemented
-R45,19.26; 19.11,Saved views and column chooser,,,not started
+R45,19.26; 19.11,Saved views and column chooser,ListPage.tsx,test_saved_views_are_private,implemented
 R46,19.30; 20.12,Keyboard and automated accessibility checks,frontend/src,core work is possible with the keyboard alone; axe in e2e/02-layout,implemented; screen reader open
 R47,19.31; 20.11,No overlap or clipping at required widths and zoom,styles.css,every screen fits at N,implemented
-R48,4.2; P2-E,Optional small local model with deterministic fallback,,,not started
-R49,P2-I,AI-drafted remarks that need analyst approval,,,not started
+R48,4.2; P2-E,Optional small local model with deterministic fallback,intel/remarks.py,test_unsafe_model_output_falls_back_to_the_template,implemented; full benchmark open
+R49,P2-I,AI-drafted remarks that need analyst approval,intel/remarks.py,test_remark_needs_a_person,implemented
 R50,P3-G,Scheduler and storage and model adapters for portability,config.py,,partial: settings only
 R51,18.5,Fits an 8 GB MacBook Air M1,,memory figures in TEST_RESULTS,partial: measured on Windows only
-R52,19.22,Reports,api/inventory.py CSV,test_exports_follow_filters_and_are_audited,partial: CSV export only
+R52,19.22,Reports,api/intelligence.py,test_reports_state_their_limits,implemented
 R53,20.22,Continuous integration,.github/workflows/quality.yml,run 50013440935 passed on Linux and macOS arm64 and Windows,implemented
-R54,25,Free hosted demo,,,not started: needs owner approval
-R55,26; P3-H,AWS deployment under account rules,,,not started: needs owner approval
+R54,25,Free hosted demo,Dockerfile; infra/free-demo,scripts/hosted_check.py,prepared: needs owner approval
+R55,26; P3-H,AWS deployment under account rules,infra/aws/template.yaml,cfn-lint; local emulation,prepared: needs owner approval
 R56,P3-J,Written-approval gate for real assessment,scope_guard.py,test_unsafe_scopes_are_rejected; test_future_authorised_scope_rules,blocked by design; workflow not started

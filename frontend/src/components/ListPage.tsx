@@ -1,10 +1,10 @@
-import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { useSearchParams } from "react-router";
-import { download, get, type Page } from "../lib/api";
+import { del, download, get, type Page, post } from "../lib/api";
 import { label } from "../lib/format";
 import { useWorkspace } from "../lib/session";
-import { ErrorNotice, Loading, Notice, PageHeader } from "./ui";
+import { Dialog, ErrorNotice, Loading, Notice, PageHeader } from "./ui";
 
 export type Column<T> = { key: string; title: string; render: (row: T) => ReactNode; sort?: string; numeric?: boolean };
 export type Filter = { name: string; title: string; options: string[] };
@@ -15,20 +15,29 @@ export function DataTable<T extends { id: string }>({
   rows,
   sort,
   onSort,
+  selected,
+  onSelect,
 }: {
   caption: string;
   columns: Column<T>[];
   rows: T[];
   sort?: string;
   onSort?: (value: string) => void;
+  selected?: Set<string>;
+  onSelect?: (ids: string[], on: boolean) => void;
 }) {
   return (
     // Focusable so keyboard users can scroll a wide table sideways.
-    <div className="table-wrap" tabIndex={0} role="region" aria-label={caption}>
+    <div className="table-wrap" tabIndex={0} role="region" aria-label={`${caption}, table`}>
       <table className="data-table">
         <caption className="visually-hidden">{caption}</caption>
         <thead>
           <tr>
+            {onSelect && (
+              <th scope="col">
+                <input type="checkbox" aria-label="Select every row on this page" checked={rows.every((r) => selected?.has(r.id))} onChange={(e) => onSelect(rows.map((r) => r.id), e.target.checked)} />
+              </th>
+            )}
             {columns.map((column) => {
               const current = column.sort && sort?.replace(/^-/, "") === column.sort;
               const descending = sort?.startsWith("-");
@@ -60,6 +69,11 @@ export function DataTable<T extends { id: string }>({
         <tbody>
           {rows.map((row) => (
             <tr key={row.id}>
+              {onSelect && (
+                <td data-label="Select">
+                  <input type="checkbox" aria-label="Select this row" checked={selected?.has(row.id) ?? false} onChange={(e) => onSelect([row.id], e.target.checked)} />
+                </td>
+              )}
               {columns.map((column) => (
                 <td key={column.key} data-label={column.title} className={column.numeric ? "num" : undefined}>
                   <div>{column.render(row)}</div>
@@ -88,6 +102,7 @@ export function ListPage<T extends { id: string }>({
   exportable,
   refetchInterval,
   notice,
+  selection,
 }: {
   title: string;
   intro: ReactNode;
@@ -101,10 +116,13 @@ export function ListPage<T extends { id: string }>({
   exportable?: boolean;
   refetchInterval?: (rows: T[]) => number | false;
   notice?: ReactNode;
+  selection?: { label: string; onAction: (ids: string[]) => void };
 }) {
   const { base, can } = useWorkspace();
   const [params, setParams] = useSearchParams();
   const searchId = useId();
+  const [hidden, setHidden] = useState<string[]>([]);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
   const [draft, setDraft] = useState(params.get("q") ?? "");
   const q = params.get("q") ?? "";
 
@@ -137,6 +155,10 @@ export function ListPage<T extends { id: string }>({
     refetchInterval: ({ state }) => (state.data && refetchInterval ? refetchInterval(state.data.items) : false),
   });
   const csv = useMutation({ mutationFn: () => download(`${base}/${resource}.csv?${query}`) });
+  // A selection never outlives the list it was made in, so a bulk change cannot touch rows that are out of sight.
+  const listKey = `${query}&${page}`;
+  useEffect(() => setSelected(new Set()), [listKey]);
+  const visible = columns.filter((c) => !hidden.includes(c.key));
   const names = Object.fromEntries(filters.map((f) => [f.name, f.title]));
   const data = list.data;
   const pages = data ? Math.max(1, Math.ceil(data.total / data.page_size)) : 1;
@@ -153,6 +175,7 @@ export function ListPage<T extends { id: string }>({
               </button>
             )}
             {actions}
+            <ViewMenu resource={resource} query={query.toString()} columns={columns} hidden={hidden} setHidden={setHidden} apply={(text) => setParams(new URLSearchParams(text))} />
           </>
         }
       >
@@ -222,7 +245,24 @@ export function ListPage<T extends { id: string }>({
               </Notice>
             )}
             {data.items.length > 0 ? (
-              <DataTable caption={title} columns={columns} rows={data.items} sort={sort} onSort={(value) => update({ sort: value })} />
+              <>
+                {selection && selected.size > 0 && (
+                  <div className="selection" role="status">
+                    {selected.size} selected
+                    <button type="button" className="btn" onClick={() => selection.onAction([...selected])}>{selection.label}</button>
+                    <button type="button" className="btn btn-quiet" onClick={() => setSelected(new Set())}>Clear selection</button>
+                  </div>
+                )}
+                <DataTable
+                  caption={title}
+                  columns={visible}
+                  rows={data.items}
+                  sort={sort}
+                  onSort={(value) => update({ sort: value })}
+                  selected={selected}
+                  onSelect={selection && ((ids, on) => setSelected((old) => { const next = new Set(old); for (const id of ids) on ? next.add(id) : next.delete(id); return next; }))}
+                />
+              </>
             ) : (
               <div className="empty">{data.total > 0 ? "This page is past the end of the results." : active.length ? "No records match the active filters." : empty}</div>
             )}
@@ -251,6 +291,56 @@ export function ListPage<T extends { id: string }>({
         )}
       </div>
     </div>
+  );
+}
+
+type View = { id: string; name: string; query: string; hidden_columns: string[] };
+
+function ViewMenu<T>({ resource, query, columns, hidden, setHidden, apply }: { resource: string; query: string; columns: Column<T>[]; hidden: string[]; setHidden: (keys: string[]) => void; apply: (query: string) => void }) {
+  const { base } = useWorkspace();
+  const client = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const id = useId();
+  const key = [base, "views", resource];
+  const views = useQuery({ queryKey: key, queryFn: () => get<View[]>(`${base}/views?resource=${resource}`), enabled: open });
+  const save = useMutation({
+    mutationFn: () => post(`${base}/views`, { resource, name, query, hidden_columns: hidden }),
+    onSuccess: () => { setName(""); return client.invalidateQueries({ queryKey: key }); },
+  });
+  const remove = useMutation({ mutationFn: (view: string) => del(`${base}/views/${view}`), onSuccess: () => client.invalidateQueries({ queryKey: key }) });
+  return (
+    <>
+      <button type="button" className="btn" onClick={() => setOpen(true)}>Views and columns</button>
+      {open && (
+        <Dialog title="Views and columns" onClose={() => setOpen(false)}>
+          <form onSubmit={(event) => { event.preventDefault(); if (!save.isPending) save.mutate(); }}>
+            <div className="body stack">
+              <fieldset className="checks"><legend>Columns</legend>
+                {columns.map((c, index) => (
+                  <label key={c.key}>
+                    <input type="checkbox" disabled={index === 0} checked={!hidden.includes(c.key)} onChange={() => setHidden(hidden.includes(c.key) ? hidden.filter((k) => k !== c.key) : [...hidden, c.key])} /> {c.title}
+                  </label>
+                ))}
+              </fieldset>
+              <div className="stack-s"><h3>Saved views</h3>
+                {views.error ? <ErrorNotice error={views.error} /> : !views.data ? <p role="status">Loading…</p> : views.data.length ? (
+                  <ul className="stack-s">{views.data.map((view) => (
+                    <li key={view.id} className="row">
+                      <button type="button" className="btn" onClick={() => { setHidden(view.hidden_columns); apply(view.query); setOpen(false); }}>{view.name}</button>
+                      <button type="button" className="btn btn-quiet" aria-label={`Delete view ${view.name}`} onClick={() => remove.mutate(view.id)}>Delete</button>
+                    </li>
+                  ))}</ul>
+                ) : <p className="muted">None yet. Views are private to you.</p>}
+              </div>
+              <div className="field"><label htmlFor={id}>Save the current filters, sort and columns as</label><input id={id} required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} /></div>
+              {save.error && <ErrorNotice error={save.error} />}
+            </div>
+            <footer><button type="submit" className="btn btn-primary" disabled={save.isPending}>Save view</button></footer>
+          </form>
+        </Dialog>
+      )}
+    </>
   );
 }
 

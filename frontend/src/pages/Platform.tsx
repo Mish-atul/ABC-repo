@@ -201,6 +201,8 @@ function CreateScopeDialog({ onClose }: { onClose: () => void }) {
 const IMPORTS = {
   seed: ["Seed records", "Domains, applications and third parties, each with a source URL and collection date."],
   certificates: ["Certificate Transparency export", "JSON in crt.sh format that you downloaded yourself. Names become candidates, not confirmed assets."],
+  indicators: ["Threat indicators", "This platform's JSON format or one MISP event. There is no place for credentials or leaked data, and such fields are refused."],
+  networks: ["Network registry", "ASN facts for addresses that are already stored. It never adds addresses from a range."],
   openapi: ["API specification", "An OpenAPI or Swagger JSON file for one web application. Its operations are stored as documented."],
 } as const;
 type ImportResult = { job_id: string; dataset: string; imported: number; rejected: { index: number; reason: string }[] };
@@ -233,13 +235,13 @@ export function ImportPage() {
   if (!can("data.import"))
     return (
       <div className="page">
-        <PageHeader title="Seed import" />
+        <PageHeader title="Import" />
         <Notice tone="warning">Importing needs the data.import permission, which your role does not have.</Notice>
       </div>
     );
   return (
     <div className="page">
-      <PageHeader title="Seed import">Adds records from a file you supply to {org.name}. An import never contacts the assets it names and never starts a scan.</PageHeader>
+      <PageHeader title="Import">Adds records from a file you supply to {org.name}. An import never contacts the assets it names and never starts a scan.</PageHeader>
       <div className="cols">
         <Panel title="Import a file">
           <form
@@ -318,7 +320,7 @@ export function HealthPage() {
   const health = useQuery({ queryKey: ["health"], queryFn: () => get<Health>("/system-health"), refetchInterval: 10_000 });
   return (
     <div className="page">
-      <PageHeader title="System health">Live checks of the parts that exist. Parts that are not built yet are listed so that their absence is not mistaken for a fault.</PageHeader>
+      <PageHeader title="System health">Live checks. A disabled part is optional: everything else keeps working without it.</PageHeader>
       <QueryView query={health} what="health checks">
         {(data) => (
           <>

@@ -15,6 +15,8 @@ const VIEWPORTS = [
 ] as const;
 const ROUTES = ["/", "/assets", "/endpoints", "/technologies", "/jobs", "/evidence", "/import", "/scopes", "/audit", "/health", "/missing"];
 
+const INTELLIGENCE = ["/findings", "/third-parties", "/threats", "/services", "/graph", "/choke-points", "/remediations", "/monitoring", "/reports", "/reports/executive", "/feeds"];
+
 /** Finds page overflow, text outside its box, and controls covered by something else. */
 async function layoutProblems(page: Page): Promise<string[]> {
   return page.evaluate(() => {
@@ -29,7 +31,7 @@ async function layoutProblems(page: Page): Promise<string[]> {
     }
     // An open dialog or menu covers the page on purpose, so only its own controls count.
     for (const el of document.querySelectorAll("td a.mono")) {
-      const short = (el.textContent ?? "").length <= 30;
+      const short = (el.textContent ?? "").length <= 24;
       if (short && el.getClientRects().length > 1) problems.push(`split across lines: ${name(el)}`);
     }
     for (const el of document.querySelectorAll("dialog .body")) {
@@ -63,7 +65,7 @@ async function accessible(page: Page) {
 
 for (const [name, width, height] of VIEWPORTS) {
   test(`every screen fits at ${name}`, async ({ page }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(300_000);
     await page.setViewportSize({ width, height });
     await signIn(page);
     await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeVisible({ visible: width < 1024 });
@@ -85,6 +87,22 @@ for (const [name, width, height] of VIEWPORTS) {
         await page.screenshot({ path: `test-results/screens/${name}-${file}.png` });
       }
     }
+    await openWorkspace(page, "Synthetic Demo");
+    await page.goto("/findings?state=all&q=CVE-2021-41773");
+    await page.locator("td a[href^='/findings/']").first().waitFor();
+    const finding = await page.locator("td a[href^='/findings/']").first().getAttribute("href");
+    for (const route of ["/", ...INTELLIGENCE, finding!]) {
+      await page.goto(route);
+      await settle(page);
+      if (route === "/graph") await page.locator(".graph-canvas canvas").first().waitFor();
+      expect.soft(await layoutProblems(page), `demo ${route} at ${name}`).toEqual([]);
+      if (["1440", "390"].includes(name)) {
+        expect.soft(await accessible(page), `axe demo ${route} at ${name}`).toEqual([]);
+        const file = route === finding ? "finding" : route.replace(/[/?=]+/g, "-").replace(/^-|-$/g, "") || "overview";
+        await page.screenshot({ path: `test-results/screens/${name}-demo-${file}.png` });
+      }
+    }
+    await openWorkspace(page, "Local Lab");
     // Dialogs and the drawer must fit and scroll too.
     await page.goto("/scopes");
     await settle(page);

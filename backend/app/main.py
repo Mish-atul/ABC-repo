@@ -30,7 +30,13 @@ SECURITY_HEADERS = {
 }
 
 logs.configure(get_settings().log_level)
-app = FastAPI(title="KavachSetu", version=__version__, docs_url=None, redoc_url=None, openapi_url="/api/openapi.json")
+app = FastAPI(
+    title="KavachSetu",
+    version=__version__,
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None if get_settings().hosted else "/api/openapi.json",
+)
 
 
 def error(request: Request, status: int, code: str, message: str) -> JSONResponse:
@@ -54,6 +60,9 @@ async def envelope(request: Request, call_next):
             log.exception("unhandled error", extra={"correlation_id": request.state.correlation_id})
             response = error(request, 500, "INTERNAL_ERROR", "Something failed. Quote the correlation ID.")
     response.headers.update(SECURITY_HEADERS)
+    if get_settings().hosted:
+        response.headers["Strict-Transport-Security"] = "max-age=31536000"
+        response.headers["X-Robots-Tag"] = "noindex"
     response.headers["X-Correlation-ID"] = request.state.correlation_id
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"

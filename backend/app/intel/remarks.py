@@ -125,8 +125,9 @@ _FORBIDDEN = re.compile(
 
 
 _IMPACT = re.compile(
-    r"remote(ly)? (code|attack)|arbitrary|execut\w+|denial|crash\w*|\bsteal\w*|takeover"
-    r"|data (theft|loss|breach|leak)\w*|privilege\w*|bypass\w*|inject\w*|cross-site|\bxss\b|\brce\b|\bexploit\w*|malicious|unauthori[sz]ed",
+    r"remote(ly)? (code|attack)|arbitrary|execut\w+|denial|crash\w*|\bsteal\w*|takeover|malicious"
+    r"|data (theft|loss|breach|leak)\w*|privilege\w*|bypass\w*|inject\w*|cross-site|\bxss\b|\brce\b"
+    r"|\bexploit\w*|unauthori[sz]ed",
     re.I,
 )
 _ASSERTS = re.compile(r"\b(is|are) (vulnerable|affected|at risk)\b|\bthis vulnerability affects\b", re.I)

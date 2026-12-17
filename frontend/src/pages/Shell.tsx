@@ -7,19 +7,24 @@ import { formatAge, label } from "../lib/format";
 import { useWorkspace } from "../lib/session";
 
 const NAVIGATION: { section: string; items: [string, string, string?][] }[] = [
-  { section: "Monitor", items: [["/", "Overview"], ["/jobs", "Discovery jobs"]] },
+  { section: "Monitor", items: [["/", "Overview"], ["/findings", "Findings"], ["/monitoring", "Monitoring"], ["/jobs", "Discovery jobs"]] },
   {
     section: "Inventory",
-    items: [["/assets", "Assets"], ["/endpoints", "Endpoints and APIs"], ["/technologies", "Technologies"], ["/evidence", "Evidence"]],
+    items: [["/assets", "Assets"], ["/endpoints", "Endpoints and APIs"], ["/technologies", "Technologies"], ["/services", "Business services"], ["/evidence", "Evidence"]],
+  },
+  {
+    section: "Intelligence",
+    items: [["/third-parties", "Third parties"], ["/threats", "Threat intelligence"], ["/graph", "Attack surface graph"], ["/choke-points", "ChokePoint analysis"], ["/remediations", "Remediation"], ["/reports", "Reports", "data.export"]],
   },
   {
     section: "Control",
-    items: [["/import", "Seed import", "data.import"], ["/scopes", "Scope and controls"], ["/audit", "Audit trail", "audit.read"], ["/health", "System health"]],
+    items: [["/import", "Import", "data.import"], ["/feeds", "Intelligence sources"], ["/scopes", "Scope and controls"], ["/audit", "Audit trail", "audit.read"], ["/health", "System health"]],
   },
 ]; // prettier-ignore
 
 const MODES: Record<string, [string, string]> = {
   LOCAL_LAB: ["LOCAL LAB", "Isolated test data from a vulnerable app on this machine. Not bank data."],
+  SYNTHETIC: ["SIMULATED DATA", "An invented bank for demonstrations. No host, vendor or indicator here is real."],
   PUBLIC_SEED: ["PUBLIC SEED DATA: NOT LIVE VERIFIED", "Public records with sources. Assessment is disabled and these assets are never contacted."],
 };
 
@@ -304,7 +309,7 @@ function EvidenceDrawer() {
                     ["Collected", <Time value={item.collected_at} />],
                     ["Source", item.source_name],
                     ["Collector", item.collector],
-                    ["Integrity", <Status value={item.hash_verified ? "good" : "failed"} text={item.hash_verified ? "Hash matches" : "Hash does not match: content was altered"} />],
+                    ["Integrity", <Status value={item.expired_at ? "not_seen" : item.hash_verified ? "good" : "failed"} text={item.expired_at ? "Content removed by the retention rule" : item.hash_verified ? "Hash matches" : "Hash does not match: content was altered"} />],
                   ]}
                 />
                 <div>

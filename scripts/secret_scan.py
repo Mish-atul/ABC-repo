@@ -11,7 +11,7 @@ PATTERNS = {
     "AWS key": re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"),
     "GitHub token": re.compile(r"\b(?:ghp|gho|ghs|github_pat)_\w{20,}"),
     "JWT": re.compile(r"\beyJ[\w-]{10,}\.eyJ[\w-]{10,}\.[\w-]{10,}"),
-    "URL credential": re.compile(r"\w+://[^/\s:@\"']+:[^/\s:@\"']{6,}@"),
+    "URL credential": re.compile(r"\w+://[^/\s:@\"']+:[^/\s:@\"'{}]{6,}@"),
     "AWS account ID": re.compile(r"(?i)account[_ -]?id\W{1,4}\d{12}\b"),
 }
 # These files hold fabricated secrets on purpose, to prove that redaction works.

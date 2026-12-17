@@ -21,7 +21,11 @@ const TONES: Record<string, Tone> = {
   queued: "info", running: "info", paused: "warning", completed: "good", stopped: "serious", failed: "critical",
   interrupted: "serious", cancelled: "neutral",
   // service states
-  healthy: "good", unavailable: "critical", not_built: "neutral",
+  healthy: "good", unavailable: "critical", disabled: "neutral", idle: "neutral", warning: "warning",
+  ok: "good", stale: "warning", never_imported: "neutral",
+  // applicability
+  applicable_evidence_supported: "critical", likely_applicable: "serious", needs_verification: "warning",
+  not_applicable: "good", rejected_false_positive: "neutral",
   // evidence basis
   observed: "good", documented: "info", inferred: "warning",
   // ownership
@@ -52,6 +56,14 @@ export function Status({ value, text }: { value: string; text?: string }) {
     </span>
   );
 }
+
+const SEVERITY: Record<string, Tone> = { Critical: "critical", High: "serious", Medium: "warning", Low: "info", Informational: "neutral" };
+export const Severity = ({ value }: { value: string }) => (
+  <span className="status">
+    <Shape tone={SEVERITY[value] ?? "neutral"} />
+    {value}
+  </span>
+);
 
 export const Tag = ({ children }: { children: ReactNode }) => <span className="tag">{children}</span>;
 

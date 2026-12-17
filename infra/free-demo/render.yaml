@@ -1,0 +1,17 @@
+# Render blueprint for the public demo. Nothing here is applied automatically: see docs/DEPLOYMENT_FREE.md.
+services:
+  - type: web
+    name: kavachsetu-demo
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    autoDeploy: false
+    envVars:
+      - { key: KAV_ENVIRONMENT, value: free-demo }
+      - { key: KAV_COOKIE_SECURE, value: "true" }
+      - { key: KAV_RELEASE, sync: false }
+      - { key: KAV_DATABASE_URL, sync: false }
+      - { key: KAV_ADMIN_PASSWORD, sync: false }
+      - { key: KAV_VIEWER_PASSWORD, sync: false }

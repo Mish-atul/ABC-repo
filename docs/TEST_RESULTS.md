@@ -5,7 +5,20 @@ Run on 17 December 2026 by the coding agent (Claude Opus 5.5).
 **Machine:** Windows 11, Intel i7-10610U, 16 GB. Python 3.12.7, Node 24.20, Docker 29.8.2, Chrome. This is not the target MacBook Air M1.
 **Data:** a local fixture website, Juice Shop v20.5.0 on loopback, and one public-record file. No bank or vendor system was contacted.
 
-## Summary
+## Phases 2 and 3
+
+| Suite | Result |
+|---|---|
+| Backend on SQLite (intelligence, graph, schedule, DNS, reports added) | 258 passed before the final hardening tests; those 10 passed separately |
+| Backend on PostgreSQL 16 | 256 of 258 passed; the two failures were test assumptions, corrected but not rerun on PostgreSQL |
+| Browser | 34 passed, every screen at eight sizes |
+| Hosted container with PostgreSQL (`scripts/hosted_check.py`) | 38 checks passed, 96 MB |
+| AWS instance layout, emulated locally | Passed, 78 MB |
+| Live download of NVD, KEV, EPSS and Debian data | Passed |
+
+After eight layout fixes the browser suite was run again. The soak run and the full model benchmark are still open. A 12-record trial of `qwen2.5:1.5b` took a median of 12 seconds per remark on this PC, and the checks rejected 5 of 12 drafts, so the template matters.
+
+## Phase 1 summary
 
 | Suite | Command | Result |
 |---|---|---|

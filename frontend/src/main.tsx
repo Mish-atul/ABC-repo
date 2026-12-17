@@ -1,11 +1,14 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Component, type ReactNode, StrictMode } from "react";
+import { Component, lazy, type ReactNode, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, Route, Routes } from "react-router";
 import { ErrorNotice, Loading, PageHeader } from "./components/ui";
 import { ApiError } from "./lib/api";
 import { WorkspaceProvider } from "./lib/session";
 import { AssetPage, AssetsPage } from "./pages/Assets";
+import { ChokePointsPage, MonitoringPage, RemediationsPage, ReportPage, ReportsPage } from "./pages/Decisions";
+import { FindingPage, FindingsPage } from "./pages/Findings";
+import { FeedsPage, ServicesPage, ThirdPartiesPage, ThreatsPage } from "./pages/Intel";
 import { AuditPage, EndpointsPage, EvidencePage, TechnologiesPage } from "./pages/Inventory";
 import { JobPage, JobsPage } from "./pages/Jobs";
 import { OverviewPage } from "./pages/Overview";
@@ -13,6 +16,9 @@ import { HealthPage, ImportPage, ScopesPage } from "./pages/Platform";
 import { Shell } from "./pages/Shell";
 import { SignIn } from "./pages/SignIn";
 import "./styles.css";
+
+// The drawing library is large, so it loads only when the graph is opened.
+const GraphPage = lazy(() => import("./pages/Graph").then((module) => ({ default: module.GraphPage })));
 
 const client = new QueryClient({
   defaultOptions: {
@@ -70,6 +76,18 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="jobs" element={<JobsPage />} />
                 <Route path="jobs/:id" element={<JobPage />} />
                 <Route path="evidence" element={<EvidencePage />} />
+                <Route path="findings" element={<FindingsPage />} />
+                <Route path="findings/:id" element={<FindingPage />} />
+                <Route path="third-parties" element={<ThirdPartiesPage />} />
+                <Route path="threats" element={<ThreatsPage />} />
+                <Route path="services" element={<ServicesPage />} />
+                <Route path="graph" element={<Suspense fallback={<Loading what="the graph" />}><GraphPage /></Suspense>} />
+                <Route path="choke-points" element={<ChokePointsPage />} />
+                <Route path="remediations" element={<RemediationsPage />} />
+                <Route path="monitoring" element={<MonitoringPage />} />
+                <Route path="reports" element={<ReportsPage />} />
+                <Route path="reports/:kind" element={<ReportPage />} />
+                <Route path="feeds" element={<FeedsPage />} />
                 <Route path="import" element={<ImportPage />} />
                 <Route path="scopes" element={<ScopesPage />} />
                 <Route path="audit" element={<AuditPage />} />

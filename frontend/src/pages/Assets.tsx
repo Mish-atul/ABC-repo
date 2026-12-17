@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import { DataTable, ListPage } from "../components/ListPage";
-import { Dialog, ErrorNotice, EvidenceLink, Facts, Field, Notice, PageHeader, Panel, QueryView, Status, Tag, Time } from "../components/ui";
+import { type Column, DataTable, ListPage } from "../components/ListPage";
+import { Dialog, ErrorNotice, EvidenceLink, Facts, Field, Notice, PageHeader, Panel, QueryView, Severity, Status, Tag, Time } from "../components/ui";
 import { type Asset, type AssetDetail, type Endpoint, get, type Page, post, type Technology } from "../lib/api";
 import { asText, label } from "../lib/format";
+import type { Finding } from "../lib/intel";
 import { useWorkspace } from "../lib/session";
 import { AUTHENTICATION_NOTE, endpointColumns, technologyColumns } from "./Inventory";
 
@@ -71,7 +72,15 @@ export function AssetsPage() {
   );
 }
 
-const TABS = [["", "Overview"], ["endpoints", "Endpoints"], ["technologies", "Technologies"], ["relationships", "Relationships"], ["history", "Observations"], ["notes", "Notes"]]; // prettier-ignore
+const TABS = [["", "Overview"], ["endpoints", "Endpoints"], ["technologies", "Technologies"], ["findings", "Findings"], ["relationships", "Relationships"], ["history", "Observations"], ["notes", "Notes"]]; // prettier-ignore
+
+const findingColumns: Column<Finding>[] = [
+  { key: "risk", title: "Risk", render: (f) => <Severity value={f.risk_override || f.risk_band} /> },
+  { key: "key", title: "Finding", render: (f) => <Link to={`/findings/${f.id}`} className="mono nowrap">{f.key}</Link> },
+  { key: "product", title: "Product", render: (f) => `${f.product} ${f.detected_version}`.trim() || "Configuration" },
+  { key: "applies", title: "Applies?", render: (f) => <Status value={f.applicability} /> },
+  { key: "review", title: "Review", render: (f) => label(f.review_status) },
+];
 
 export function AssetPage() {
   const { base, can } = useWorkspace();
@@ -134,6 +143,7 @@ export function AssetPage() {
             {tab === "" && <AssetOverview asset={item} />}
             {tab === "endpoints" && <Related<Endpoint> resource="endpoints" asset={item} columns={endpointColumns.filter((c) => c.key !== "asset")} sort="path" empty="No endpoints are linked to this asset." note={AUTHENTICATION_NOTE} />}
             {tab === "technologies" && <Related<Technology> resource="technologies" asset={item} columns={technologyColumns.filter((c) => c.key !== "asset")} sort="product" empty="No technologies were detected on this asset." />}
+            {tab === "findings" && <Related<Finding> resource="findings" asset={item} columns={findingColumns} sort="-risk_score" empty="No open finding. That means nothing matched the stored evidence, not that the asset is free of flaws." />}
             {tab === "relationships" && <Relationships asset={item} />}
             {tab === "history" && <Observations asset={item} />}
             {tab === "notes" && <Notes asset={item} />}

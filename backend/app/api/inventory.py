@@ -649,6 +649,8 @@ def system_health(ctx: Context = Depends(context)) -> dict[str, Any]:
     return {
         "environment": get_settings().environment.upper(),
         "version": __version__,
+        "release": get_settings().release,
+        "hosted": get_settings().hosted,
         "emergency_stop": emergency_stop_engaged(ctx.db),
         "api_memory_mb": round(psutil.Process().memory_info().rss / 1e6, 1),
         "services": [

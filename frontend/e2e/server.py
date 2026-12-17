@@ -13,7 +13,7 @@ os.environ |= {"KAV_DATABASE_URL": "sqlite:///./var/e2e.db", "KAV_NEW_PASSWORD":
 for leftover in (ROOT / "var").glob("e2e.db*"):
     leftover.unlink()
 users = [["create-user", "analyst", "security_analyst"], ["create-user", "exec", "executive_reader"]]
-for args in [["migrate"], ["seed"], *users]:
+for args in [["migrate"], ["seed"], *users, ["seed-demo"]]:
     subprocess.run([PY, "-m", "app.manage", *args], cwd=BACKEND, check=True)
 worker = subprocess.Popen([PY, "-m", "app.worker"], cwd=BACKEND)
 try:

@@ -2,9 +2,9 @@
 
 KavachSetu keeps an evidence-backed inventory of an organisation's external assets. It records what was seen, where, when and how sure the system is. It is local-first and defensive: it cannot scan anything outside a self-hosted lab.
 
-**Status:** Phase 1 of 3 is mostly built and tested. There is no vulnerability matching, threat intelligence, attack graph, AI model or 48-hour scheduler yet. See [build status](docs/BUILD_STATUS.md).
+**Status:** All three phases are built and tested locally. Nothing is deployed. Open items are listed in [build status](docs/BUILD_STATUS.md).
 
-![Overview screen with real lab data](docs/evidence/ui/1440-overview.png)
+![Attack surface graph with invented demonstration data](docs/evidence/ui/1440-demo-graph.png)
 
 ## What works today
 
@@ -14,6 +14,11 @@ KavachSetu keeps an evidence-backed inventory of an organisation's external asse
 - **Evidence.** Each record links to redacted, hashed evidence.
 - **Change detection.** Two complete scans are compared. A partial scan never marks an asset as missing.
 - **Passive import.** Public facts with sources, Certificate Transparency exports and OpenAPI files can be imported without any network traffic.
+- **Findings.** CVE matches from NVD, KEV, EPSS and Debian data, with backport checks and a reason for every result.
+- **Third parties and threats.** Providers, look-alike domains and imported indicators, each with evidence.
+- **Graph and ChokePoint.** Modelled paths to business services, what-if simulation and tracked fixes.
+- **Monitoring.** Schedules, every 48 hours by default, that stop and wait for a person after a block.
+- **Remarks.** A small local model may word an explanation. Code checks it, and an analyst must approve it.
 - **Roles and audit.** There are six roles, and the database rejects edits to the audit trail.
 
 ## Set up
@@ -23,6 +28,7 @@ You need Python 3.12, Node.js 22 or later, and Docker for the lab.
 ```bash
 python3.12 scripts/kav.py setup    # Windows: py -3.12 scripts/kav.py setup
 python3.12 scripts/kav.py lab-up   # Juice Shop on 127.0.0.1:3000 only
+python3.12 scripts/kav.py demo     # optional: an invented bank with findings
 python3.12 scripts/kav.py dev      # http://127.0.0.1:8000
 ```
 
@@ -48,4 +54,4 @@ Juice Shop is vulnerable on purpose, so keep it on loopback. Public records abou
 
 ## Documents
 
-[Architecture](docs/ARCHITECTURE.md) · [Build status](docs/BUILD_STATUS.md) · [Requirements](docs/REQUIREMENTS_TRACEABILITY.csv) · [Test results](docs/TEST_RESULTS.md) · [Decisions](docs/DECISIONS.md) · [Security boundaries](docs/SECURITY_BOUNDARIES.md) · [Threat model](docs/THREAT_MODEL.md) · [Operations](docs/OPERATIONS.md) · [Interface rules](docs/UI_DESIGN_SYSTEM.md)
+[Demo script](docs/DEMO_SCRIPT.md) · [How findings are produced](docs/INTELLIGENCE.md) · [Free deployment](docs/DEPLOYMENT_FREE.md) · [AWS deployment](docs/DEPLOYMENT_AWS.md) · [Approval form](docs/AU_PILOT_APPROVAL.md) · [Architecture](docs/ARCHITECTURE.md) · [Build status](docs/BUILD_STATUS.md) · [Requirements](docs/REQUIREMENTS_TRACEABILITY.csv) · [Test results](docs/TEST_RESULTS.md) · [Decisions](docs/DECISIONS.md) · [Security boundaries](docs/SECURITY_BOUNDARIES.md) · [Threat model](docs/THREAT_MODEL.md) · [Operations](docs/OPERATIONS.md) · [Interface rules](docs/UI_DESIGN_SYSTEM.md)

@@ -10,6 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 
+from .config import get_settings
 from .models import Scope
 from .normalise import InvalidTarget, IPAddress, ParsedUrl, host_matches, parse_ip, parse_url
 
@@ -63,6 +64,8 @@ def _in_window(now: datetime, start: str, end: str) -> bool:
 
 def check_scope_state(scope: Scope, now: datetime, emergency_stop: bool) -> Decision:
     """Is this scope allowed to produce any traffic at all right now?"""
+    if get_settings().hosted:
+        return deny("HOSTED_ENVIRONMENT", "Scanning is only available on the local machine")
     if emergency_stop:
         return deny("EMERGENCY_STOP", "The global emergency stop is engaged")
     if scope.kill_switch:

@@ -127,12 +127,35 @@ def copy_database(source: Path, target: Path) -> None:
         dst.close()
 
 
+def hosted_start() -> None:
+    """Prepare a hosted demo. Only the synthetic workspace exists there, so nothing else can be shown by mistake."""
+    if not get_settings().hosted:
+        sys.exit("hosted-start is for hosted environments only")
+    admin, viewer = os.environ.get("KAV_ADMIN_PASSWORD", ""), os.environ.get("KAV_VIEWER_PASSWORD", "")
+    if len(admin) < 12 or len(viewer) < 12 or admin == viewer:
+        sys.exit("Set two different passwords of 12 characters or more: KAV_ADMIN_PASSWORD and KAV_VIEWER_PASSWORD")
+    migrate()
+    with SessionLocal() as db:
+        org = seed_demo(db)
+        for username, role, password in (("admin", "platform_admin", admin), ("viewer", "executive_reader", viewer)):
+            user = db.scalar(select(User).where(User.username == username))
+            if user is None:
+                user = create_user(db, username, role, password)
+            else:
+                # The host's secret store is the source of truth, so changing it there rotates the password.
+                user.password_hash = hash_password(password)
+            db.merge(Membership(user_id=user.id, organisation_id=org.id))
+        db.commit()
+    print("Hosted demo is ready")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m app.manage")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("migrate")
     sub.add_parser("seed")
     sub.add_parser("seed-demo")
+    sub.add_parser("hosted-start", help="migrate, create demo users and the synthetic workspace, then exit")
     sub.add_parser("feeds-sync").add_argument("names", nargs="*", choices=[*feeds.SOURCES, []])
     evaluate = sub.add_parser("evaluate")
     evaluate.add_argument("--output", type=Path)
@@ -156,6 +179,8 @@ def main() -> None:
         if args.output:
             args.output.write_text(report + "\n", encoding="utf-8", newline="\n")
         print(report)
+    elif args.command == "hosted-start":
+        hosted_start()
     elif args.command == "seed-demo":
         with SessionLocal() as db:
             org = seed_demo(db)

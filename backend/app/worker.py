@@ -8,6 +8,7 @@ from datetime import timedelta
 from typing import Any
 
 from sqlalchemy import select, update
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from . import __version__, logs
@@ -124,8 +125,11 @@ def main() -> None:
 
     def keep_beating() -> None:
         while not stopping.wait(5):
-            with SessionLocal() as session:
-                beat(session, state["now"])
+            try:
+                with SessionLocal() as session:
+                    beat(session, state["now"])
+            except SQLAlchemyError:
+                log.warning("heartbeat could not be written")
 
     with SessionLocal() as db:
         recover_interrupted(db)
@@ -135,17 +139,23 @@ def main() -> None:
     last_recovery = time.monotonic()
     last_cleanup = float("-inf")
     while not stopping.is_set():
-        with SessionLocal() as db:
-            tick(db)
-            state["now"] = "busy"
-            worked = process_one(db)
-            state["now"] = "idle"
-            if time.monotonic() - last_recovery > 30:
-                recover_interrupted(db)
-                last_recovery = time.monotonic()
-            if time.monotonic() - last_cleanup > 86_400:
-                housekeeping(db)
-                last_cleanup = time.monotonic()
+        worked = None
+        try:
+            with SessionLocal() as db:
+                tick(db)
+                state["now"] = "busy"
+                worked = process_one(db)
+                if time.monotonic() - last_recovery > 30:
+                    recover_interrupted(db)
+                    last_recovery = time.monotonic()
+                if time.monotonic() - last_cleanup > 86_400:
+                    housekeeping(db)
+                    last_cleanup = time.monotonic()
+        except SQLAlchemyError:
+            # A full disk or a lost database must not end the worker; the job is recovered as interrupted later.
+            log.exception("database error; retrying")
+            stopping.wait(5)
+        state["now"] = "idle"
         if worked is None:
             stopping.wait(1)
     with SessionLocal() as db:

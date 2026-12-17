@@ -5,7 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, ValidationError
+from pydantic import Field, ValidationError, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -14,8 +14,9 @@ ROOT = Path(__file__).resolve().parents[2]
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="KAV_", env_file=ROOT / ".env", extra="ignore")
 
-    # Other environments arrive with their own deployment stage; unknown values are rejected.
-    environment: Literal["local"] = "local"
+    # Hosted environments hold synthetic data only and can never scan. Unknown values are rejected.
+    environment: Literal["local", "free-demo", "aws-demo"] = "local"
+    release: str = Field("development", max_length=60)
     database_url: str = f"sqlite:///{(ROOT / 'var' / 'kavachsetu.db').as_posix()}"
     session_hours: int = Field(8, ge=1, le=24)
     reauth_minutes: int = Field(5, ge=1, le=30)
@@ -43,6 +44,22 @@ class Settings(BaseSettings):
     model_base_url: str = Field("http://127.0.0.1:11434", pattern=r"^http://(127\.0\.0\.1|localhost|ollama):\d+$")
     model_timeout_seconds: float = Field(60, gt=0, le=300)
 
+    @property
+    def hosted(self) -> bool:
+        return self.environment != "local"
+
+    @model_validator(mode="after")
+    def _hosted_is_safe(self) -> "Settings":
+        """A hosted copy refuses to start with a setting that is only acceptable on one machine."""
+        if self.hosted:
+            if not self.cookie_secure:
+                raise ValueError("KAV_COOKIE_SECURE must be true in a hosted environment")
+            if "database_url" not in self.model_fields_set:
+                raise ValueError("KAV_DATABASE_URL must be set in a hosted environment")
+            if self.model_provider != "none" or self.dns_server:
+                raise ValueError("The model and DNS settings are for local use only")
+        return self
+
     def resolved_database_url(self) -> str:
         prefix = "sqlite:///./"
         if self.database_url.startswith(prefix):
@@ -55,5 +72,7 @@ def get_settings() -> Settings:
     try:
         return Settings()
     except ValidationError as exc:
-        fields = ", ".join("KAV_" + str(e["loc"][0]).upper() + f" ({e['msg']})" for e in exc.errors())
+        fields = ", ".join(
+            ("KAV_" + str(e["loc"][0]).upper() + " " if e["loc"] else "") + f"({e['msg']})" for e in exc.errors()
+        )
         sys.exit(f"Invalid configuration: {fields}")

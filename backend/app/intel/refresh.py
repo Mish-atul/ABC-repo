@@ -255,11 +255,12 @@ def _advice(vuln: Vulnerability, fp: matching.Fingerprint, result: matching.Asse
     if result.state == "needs_verification":
         wanted = result.missing[0] if result.missing else "the installed version"
         return f"Check on the host before patching. Still unknown: {wanted}."
-    if vuln.kev and vuln.kev_action:
-        return vuln.kev_action
     ends = {r["end"] for g in vuln.configurations for n in g for r in n if r.get("end") and not r.get("end_incl")}
     fixed = sorted(e for e in ends if e)
-    return f"Upgrade {fp.product} to a fixed version" + (f" ({', '.join(fixed[:4])} or later)." if fixed else ".")
+    text = f"Upgrade {fp.product} to a fixed version" + (f" ({', '.join(fixed[:4])} or later)." if fixed else ".")
+    if vuln.kev:
+        text += " CISA lists this CVE as known to be used in attacks, so treat it as urgent."
+    return text
 
 
 def _event(db: Session, finding: Finding, kind: str, before: str, after: str, comment: str) -> None:

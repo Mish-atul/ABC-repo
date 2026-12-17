@@ -48,6 +48,16 @@ def seed() -> None:
     run(PY, "-m", "app.manage", "seed", cwd=BACKEND)
 
 
+def demo() -> None:
+    """Add the Synthetic Demo workspace with invented data."""
+    run(PY, "-m", "app.manage", "seed-demo", cwd=BACKEND)
+
+
+def feeds() -> None:
+    """Download current NVD, KEV, EPSS and Debian data (official sources only)."""
+    run(PY, "-m", "app.manage", "feeds-sync", cwd=BACKEND)
+
+
 def build() -> None:
     """Build the interface that the API serves."""
     run(NPM, "run", "build", cwd=FRONTEND)

@@ -14,7 +14,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from ..db import utcnow
@@ -275,6 +275,9 @@ def ingest(db: Session, name: str, text: str, source: str) -> FeedState:
         _record(db, name, source, status="failed", error=str(exc))
         db.commit()
         raise
+    if name == "nvd":
+        # NVD arrives as several queries, so report what is stored and not only the last answer.
+        good = db.scalar(select(func.count()).select_from(Vulnerability).where(Vulnerability.status != "")) or 0
     state = _record(
         db,
         name,

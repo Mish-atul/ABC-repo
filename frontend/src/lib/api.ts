@@ -101,7 +101,7 @@ export type Evidence = {
   truncated: boolean;
   scan_job_id: string | null;
 };
-export type EvidenceDetail = Evidence & { content: string; hash_verified: boolean };
+export type EvidenceDetail = Evidence & { content: string; hash_verified: boolean; expired_at: string | null };
 export type Job = {
   id: string;
   scope_id: string | null;
@@ -279,6 +279,8 @@ export const post = <T>(path: string, body?: unknown, headers: Record<string, st
     headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf, ...headers },
     body: typeof body === "string" ? body : JSON.stringify(body ?? {}),
   });
+
+export const del = (path: string) => request<void>(path, { method: "DELETE", headers: { "X-CSRF-Token": csrf } });
 
 /** CSV goes through fetch so that a refusal shows as an error instead of a broken download. */
 export async function download(path: string): Promise<void> {

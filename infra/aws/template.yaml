@@ -1,0 +1,202 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  KavachSetu demonstration. Synthetic data only, no scanner, no model. One small instance behind CloudFront.
+  Deliberately has no NAT gateway, load balancer, RDS instance, GPU or public database.
+  Pass project, team, owner, environment and expiry as stack tags so that every resource carries them.
+
+Parameters:
+  ImageUri: { Type: String, AllowedPattern: "[0-9]{12}\\.dkr\\.ecr\\.ap-south-1\\.amazonaws\\.com/.+@sha256:[0-9a-f]{64}", Description: ECR image pinned by digest }
+  Release: { Type: String, AllowedPattern: "[0-9a-f]{7,40}", Description: Git commit of the image }
+  InstanceType: { Type: String, Default: t3.micro, AllowedValues: [t3.micro, t3.small] }
+  CloudFrontPrefixList: { Type: String, AllowedPattern: "pl-[0-9a-f]+", Description: ID of com.amazonaws.global.cloudfront.origin-facing in ap-south-1 }
+  MachineImage: { Type: "AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>", Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 }
+
+Rules:
+  MumbaiOnly:
+    Assertions:
+      - Assert: !Equals [!Ref "AWS::Region", ap-south-1]
+        AssertDescription: This stack may only be created in ap-south-1.
+
+Resources:
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.20.0.0/24
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+  Gateway:
+    Type: AWS::EC2::InternetGateway
+  Attachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties: { VpcId: !Ref Vpc, InternetGatewayId: !Ref Gateway }
+  Subnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.20.0.0/26
+      # A public address avoids a NAT gateway. Inbound traffic is limited to CloudFront below.
+      MapPublicIpOnLaunch: true
+  Routes:
+    Type: AWS::EC2::RouteTable
+    Properties: { VpcId: !Ref Vpc }
+  DefaultRoute:
+    Type: AWS::EC2::Route
+    DependsOn: Attachment
+    Properties: { RouteTableId: !Ref Routes, DestinationCidrBlock: 0.0.0.0/0, GatewayId: !Ref Gateway }
+  RouteAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: { SubnetId: !Ref Subnet, RouteTableId: !Ref Routes }
+
+  AppSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: CloudFront to the demo only
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 80, ToPort: 80, SourcePrefixListId: !Ref CloudFrontPrefixList, Description: CloudFront origin requests }
+      SecurityGroupEgress:
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: "ECR, SSM and package updates" }
+
+  AdminPassword:
+    Type: AWS::SecretsManager::Secret
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      Description: KavachSetu demo administrator
+      GenerateSecretString: { PasswordLength: 28, ExcludePunctuation: true }
+  ViewerPassword:
+    Type: AWS::SecretsManager::Secret
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      Description: KavachSetu demo viewer
+      GenerateSecretString: { PasswordLength: 20, ExcludePunctuation: true }
+  OriginKey:
+    Type: AWS::SecretsManager::Secret
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      Description: Shared header that proves a request came through our distribution
+      GenerateSecretString: { PasswordLength: 40, ExcludePunctuation: true }
+
+  InstanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{ Effect: Allow, Principal: { Service: ec2.amazonaws.com }, Action: "sts:AssumeRole" }]
+      # Session Manager replaces SSH, so there is no key pair and no port 22.
+      ManagedPolicyArns: [!Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore"]
+      Policies:
+        - PolicyName: demo
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - { Effect: Allow, Action: "ecr:GetAuthorizationToken", Resource: "*" }
+              - Effect: Allow
+                Action: ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"]
+                Resource: !Sub "arn:${AWS::Partition}:ecr:${AWS::Region}:${AWS::AccountId}:repository/kavachsetu"
+              - Effect: Allow
+                Action: "secretsmanager:GetSecretValue"
+                Resource: [!Ref AdminPassword, !Ref ViewerPassword, !Ref OriginKey]
+              - Effect: Allow
+                Action: ["logs:CreateLogStream", "logs:PutLogEvents"]
+                Resource: !Sub "${Logs.Arn}:*"
+  InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties: { Roles: [!Ref InstanceRole] }
+  Logs:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties: { RetentionInDays: 7 }
+
+  Instance:
+    Type: AWS::EC2::Instance
+    DependsOn: [DefaultRoute, RouteAssociation]
+    CreationPolicy: { ResourceSignal: { Timeout: PT12M } }
+    Properties:
+      ImageId: !Ref MachineImage
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref InstanceProfile
+      SubnetId: !Ref Subnet
+      SecurityGroupIds: [!Ref AppSecurityGroup]
+      # "standard" stops surplus CPU credits from adding a charge.
+      CreditSpecification: { CPUCredits: standard }
+      MetadataOptions: { HttpTokens: required, HttpPutResponseHopLimit: 1 }
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: { VolumeSize: 10, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true }
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euo pipefail
+          trap '/opt/aws/bin/cfn-signal -e 1 --stack ${AWS::StackName} --resource Instance --region ${AWS::Region}' ERR
+          dnf install -y -q docker nginx aws-cfn-bootstrap
+          systemctl enable --now docker
+          secret() { aws secretsmanager get-secret-value --region ${AWS::Region} --secret-id "$1" --query SecretString --output text; }
+          install -m 600 /dev/null /etc/kavachsetu.env
+          {
+            echo "KAV_ENVIRONMENT=aws-demo"
+            echo "KAV_COOKIE_SECURE=true"
+            echo "KAV_RELEASE=${Release}"
+            echo "KAV_DATABASE_URL=sqlite:////srv/var/demo.db"
+            echo "KAV_ADMIN_PASSWORD=$(secret ${AdminPassword})"
+            echo "KAV_VIEWER_PASSWORD=$(secret ${ViewerPassword})"
+          } > /etc/kavachsetu.env
+          cat > /etc/nginx/conf.d/demo.conf <<CONF
+          server {
+            listen 80 default_server;
+            server_tokens off;
+            client_max_body_size 2m;
+            if (\$http_x_origin_key != "$(secret ${OriginKey})") { return 403; }
+            location / {
+              proxy_pass http://127.0.0.1:8000;
+              proxy_set_header Host \$host;
+              proxy_set_header X-Forwarded-For \$http_x_forwarded_for;
+              proxy_set_header X-Forwarded-Proto https;
+            }
+          }
+          CONF
+          chmod 600 /etc/nginx/conf.d/demo.conf
+          sed -i 's/listen       80;/listen 127.0.0.1:81;/; /listen       \[::\]:80;/d' /etc/nginx/nginx.conf
+          aws ecr get-login-password --region ${AWS::Region} | docker login --username AWS --password-stdin ${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com
+          docker volume create kav
+          docker run -d --name kavachsetu --restart unless-stopped --env-file /etc/kavachsetu.env \
+            -p 127.0.0.1:8000:8000 -v kav:/srv/var --read-only --tmpfs /tmp --cap-drop ALL \
+            --security-opt no-new-privileges --memory 400m \
+            --log-driver awslogs --log-opt awslogs-region=${AWS::Region} --log-opt awslogs-group=${Logs} \
+            ${ImageUri}
+          systemctl enable --now nginx
+          for i in $(seq 60); do curl -fs http://127.0.0.1:8000/api/v1/health && break; sleep 3; done
+          curl -fs http://127.0.0.1:8000/api/v1/health
+          /opt/aws/bin/cfn-signal -e 0 --stack ${AWS::StackName} --resource Instance --region ${AWS::Region}
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        HttpVersion: http2and3
+        PriceClass: PriceClass_200
+        Comment: KavachSetu demo
+        Origins:
+          - Id: app
+            DomainName: !GetAtt Instance.PublicDnsName
+            CustomOriginConfig: { OriginProtocolPolicy: http-only, HTTPPort: 80 }
+            OriginCustomHeaders:
+              - { HeaderName: X-Origin-Key, HeaderValue: !Sub "{{resolve:secretsmanager:${OriginKey}}}" }
+        DefaultCacheBehavior:
+          TargetOriginId: app
+          ViewerProtocolPolicy: redirect-to-https
+          Compress: true
+          AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+          # AWS managed policies: CachingDisabled and AllViewer.
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+          OriginRequestPolicyId: 216adef6-5c7f-47e4-b989-5492eafa07d3
+        ViewerCertificate: { CloudFrontDefaultCertificate: true }
+
+Outputs:
+  Url: { Value: !Sub "https://${Distribution.DomainName}", Description: Public address }
+  ViewerPasswordSecret: { Value: !Ref ViewerPassword, Description: Read it with aws secretsmanager get-secret-value }
+  InstanceId: { Value: !Ref Instance, Description: For Session Manager }

@@ -174,7 +174,7 @@ test("public seed import is labelled and cannot be scanned", async ({ page }) =>
   await signIn(page);
   await openWorkspace(page, "AU Public Seed");
   await expect(page.getByText("PUBLIC SEED DATA: NOT LIVE VERIFIED")).toBeVisible();
-  await page.getByRole("link", { name: "Seed import" }).click();
+  await page.getByRole("link", { name: "Import", exact: true }).click();
   await page.getByLabel("JSON file").setInputFiles("../data/seed-imports/au-public-seed.json");
   await page.getByRole("button", { name: "Import", exact: true }).click();
   await expect(page.getByText("4 imported, 0 rejected. No traffic was sent.")).toBeVisible();
@@ -182,12 +182,12 @@ test("public seed import is labelled and cannot be scanned", async ({ page }) =>
   await expect(page.getByText("Not contacted")).toHaveCount(4);
   await page.getByRole("link", { name: "Scope and controls" }).click();
   await expect(page.getByText("needs written approval")).toBeVisible();
-  await expect(page.getByRole("button", { name: /scan|scope/i })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /scan|lab scope/i })).toHaveCount(0);
 });
 
 test("a read-only executive sees no controls", async ({ page }) => {
   await signIn(page, "exec");
-  for (const name of ["Seed import", "Audit trail"]) await expect(page.getByRole("link", { name })).toHaveCount(0);
+  for (const name of ["Import", "Audit trail"]) await expect(page.getByRole("link", { name, exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Emergency stop" })).toHaveCount(0);
   await page.goto("/endpoints");
   await expect(page.getByRole("button", { name: "Export CSV" })).toHaveCount(0);

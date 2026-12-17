@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
-import { Notice, PageHeader, Panel, QueryView, Status, Time } from "../components/ui";
+import { Notice, PageHeader, Panel, QueryView, Severity, Status, Time } from "../components/ui";
 import { get, type Overview } from "../lib/api";
 import { formatDate, label } from "../lib/format";
+import type { IntelSummary } from "../lib/intel";
 import { useWorkspace } from "../lib/session";
 
 const METRICS: [keyof Overview["metrics"], string, string][] = [
@@ -20,6 +21,7 @@ export function OverviewPage() {
     queryFn: ({ signal }) => get<Overview>(`${base}/overview`, signal),
     refetchInterval: ({ state }) => (state.data?.active_jobs ? 2_000 : 30_000),
   });
+  const intel = useQuery({ queryKey: [base, "intel-summary"], queryFn: ({ signal }) => get<IntelSummary>(`${base}/intelligence/summary`, signal), refetchInterval: 30_000 });
   const passive = org.data_mode === "PUBLIC_SEED";
   return (
     <div className="page">
@@ -46,12 +48,38 @@ export function OverviewPage() {
               {METRICS.map(([key, name, to]) => (
                 <Link key={key} to={to}>
                   <strong>{data.metrics[key].toLocaleString("en-IN")}</strong>
-                  <span>{passive && key === "new_assets" ? "New records" : name}</span>
+                  <span>{org.data_mode !== "LOCAL_LAB" && key === "new_assets" ? "New records" : name}</span>
                 </Link>
               ))}
             </nav>
             <div className="cols">
               <div className="stack">
+                <Panel title="Open findings by risk" actions={<Link to="/findings">Risk queue</Link>}>
+                  <QueryView query={intel} what="findings">
+                    {(sum) => (
+                      <div className="stack">
+                        <div className="bars">
+                          {Object.entries(sum.by_band).map(([band, count]) => (
+                            <Link key={band} to={`/findings?risk_band=${band}`}>
+                              <span className="bar-name"><Severity value={band} /></span>
+                              <span aria-hidden="true"><span className="bar" style={{ display: "block", width: `${(100 * count) / Math.max(1, ...Object.values(sum.by_band))}%`, visibility: count ? "visible" : "hidden" }} /></span>
+                              <span className="num">{count}</span>
+                            </Link>
+                          ))}
+                        </div>
+                        <ul className="inline-links">
+                          <li><Link to="/findings?validation_priority=true">{sum.needs_validation} need validation first</Link></li>
+                          <li><Link to="/findings?assignee=unassigned">{sum.unassigned} unassigned</Link></li>
+                          <li><Link to="/threats?matched=true">{sum.new_threat_matches} new threat matches</Link></li>
+                          <li>{sum.overdue} overdue</li>
+                        </ul>
+                        {sum.feeds.some((f) => f.status !== "ok") && (
+                          <Notice tone="warning">Vulnerability data is incomplete: {sum.feeds.filter((f) => f.status !== "ok").map((f) => `${f.name.toUpperCase()} ${label(f.status).toLowerCase()}`).join(", ")}. Few findings may only mean little data. <Link to="/feeds">Review sources</Link></Notice>
+                        )}
+                      </div>
+                    )}
+                  </QueryView>
+                </Panel>
                 <Panel title="Recent changes" flush>
                   {data.recent_changes.length ? (
                     <ChangeTable rows={data.recent_changes} />
@@ -150,7 +178,7 @@ export function OverviewPage() {
                       {formatDate(data.last_completed_scan.finished_at)}
                     </p>
                   ) : (
-                    <p className="muted">{passive ? "Not applicable to public records." : "None yet."}</p>
+                    <p className="muted">{org.data_mode === "LOCAL_LAB" ? "None yet." : "This workspace is never scanned."}</p>
                   )}
                 </Panel>
               </div>
