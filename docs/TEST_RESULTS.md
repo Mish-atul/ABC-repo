@@ -65,4 +65,4 @@ Two early browser-test failures were mistakes in the tests themselves (an ambigu
 
 ## Not tested
 
-MacBook Air M1 memory, PostgreSQL, Safari and Firefox, screen readers, a human analyst walkthrough, long soak runs, a full disk, and data sets larger than the lab.
+The CI workflow (it runs on the first push), MacBook Air M1 memory, PostgreSQL, Safari and Firefox, screen readers, a human analyst walkthrough, long soak runs, a full disk, and data sets larger than the lab.
