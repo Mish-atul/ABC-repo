@@ -1,6 +1,7 @@
 """Administrative commands: migrate, seed, create-user, backup and restore."""
 
 import argparse
+import json
 import os
 import secrets
 import sqlite3
@@ -16,7 +17,11 @@ from sqlalchemy.orm import Session
 from .api.deps import ROLES, hash_password
 from .config import ROOT, get_settings
 from .db import SessionLocal, utcnow
-from .models import Membership, Organisation, Scope, User, new_id
+from .demo import seed_demo
+from .intel import feeds
+from .intel.matching import CATALOGUE
+from .intel.refresh import refresh
+from .models import Membership, Organisation, Scope, TechnologyFingerprint, User, new_id
 from .scope_guard import CATEGORIES
 from .store import audit
 
@@ -27,9 +32,7 @@ SEED_NAME = "AU Public Seed"
 def alembic_config(url: str | None = None) -> Config:
     config = Config(str(ROOT / "backend" / "alembic.ini"))
     config.set_main_option("script_location", str(ROOT / "backend" / "migrations"))
-    config.set_main_option(
-        "sqlalchemy.url", (url or get_settings().resolved_database_url()).replace("%", "%%")
-    )
+    config.set_main_option("sqlalchemy.url", (url or get_settings().resolved_database_url()).replace("%", "%%"))
     return config
 
 
@@ -129,6 +132,10 @@ def main() -> None:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("migrate")
     sub.add_parser("seed")
+    sub.add_parser("seed-demo")
+    sub.add_parser("feeds-sync").add_argument("names", nargs="*", choices=[*feeds.SOURCES, []])
+    evaluate = sub.add_parser("evaluate")
+    evaluate.add_argument("--output", type=Path)
     user = sub.add_parser("create-user")
     user.add_argument("username")
     user.add_argument("role", choices=sorted(ROLES))
@@ -142,6 +149,36 @@ def main() -> None:
     elif args.command == "backup":
         copy_database(_sqlite_path(), args.target)
         print(f"Backup written to {args.target}")
+    elif args.command == "evaluate":
+        from .intel.evaluate import run
+
+        report = json.dumps(run(), indent=2)
+        if args.output:
+            args.output.write_text(report + "\n", encoding="utf-8", newline="\n")
+        print(report)
+    elif args.command == "seed-demo":
+        with SessionLocal() as db:
+            org = seed_demo(db)
+            for user_id in db.scalars(select(User.id)):
+                db.merge(Membership(user_id=user_id, organisation_id=org.id))
+            audit(
+                db, actor="local-cli", action="demo.seeded", object_type="organisation", object_id=org.id,
+                organisation_id=org.id, summary="Synthetic demo is ready",
+            )  # fmt: skip
+            db.commit()
+        print("Synthetic Demo workspace is ready")
+    elif args.command == "feeds-sync":
+        with SessionLocal() as db:
+            detected = set(db.scalars(select(TechnologyFingerprint.product)))
+            cpes = [CATALOGUE[p][0][0] for p in sorted(detected & CATALOGUE.keys())]
+            feeds.sync(db, args.names or list(feeds.SOURCES), cpes, print)
+            for org_id in db.scalars(select(Organisation.id)):
+                refresh(db, org_id)
+            audit(
+                db, actor="local-cli", action="feed.synced", object_type="feed", object_id="all",
+                summary=f"Sources: {', '.join(args.names or feeds.SOURCES)}",
+            )  # fmt: skip
+            db.commit()
     elif args.command == "restore":
         # Validate the backup in a side file first, so a corrupt one cannot damage the live database.
         live = _sqlite_path()
@@ -152,9 +189,7 @@ def main() -> None:
         print(f"Restored from {args.source}")
     else:
         with SessionLocal() as db:
-            username, role = (
-                ("admin", "platform_admin") if args.command == "seed" else (args.username, args.role)
-            )
+            username, role = ("admin", "platform_admin") if args.command == "seed" else (args.username, args.role)
             if args.command == "seed":
                 seed(db)
             if args.command == "create-user" or not db.scalar(select(User.id).limit(1)):

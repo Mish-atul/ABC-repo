@@ -32,9 +32,7 @@ def test_host_match_respects_label_boundaries(host, allowed, subs, expected):
     assert host_matches(host, allowed, subs) is expected
 
 
-@pytest.mark.parametrize(
-    "host", ["2130706433", "0x7f000001", "0177.0.0.1", "127.1", "", "a b", "-x.com", "a..b"]
-)
+@pytest.mark.parametrize("host", ["2130706433", "0x7f000001", "0177.0.0.1", "127.1", "", "a b", "-x.com", "a..b"])
 def test_ambiguous_hosts_rejected(host):
     with pytest.raises(InvalidTarget):
         normalise_host(host)
@@ -67,9 +65,7 @@ def test_paths_are_decoded_before_comparison():
 
 
 def test_url_redaction_keeps_names_only():
-    assert (
-        redact_url("http://a.test/p?token=abc&id=7#frag") == "http://a.test/p?id=[redacted]&token=[redacted]"
-    )
+    assert redact_url("http://a.test/p?token=abc&id=7#frag") == "http://a.test/p?id=[redacted]&token=[redacted]"
     assert path_template("/users/17/orders/550e8400-e29b-41d4-a716-446655440000") == "/users/{id}/orders/{id}"
     assert path_template("/api/v2/x") == "/api/v2/x"
 
@@ -96,10 +92,7 @@ def test_ordinary_text_is_not_redacted():
 
 
 def test_fingerprint_versions_are_never_invented():
-    found = {
-        m.rule_id: m
-        for m in fingerprint(PageSignals(headers={"server": "nginx", "x-powered-by": "PHP/8.2.1"}))
-    }
+    found = {m.rule_id: m for m in fingerprint(PageSignals(headers={"server": "nginx", "x-powered-by": "PHP/8.2.1"}))}
     assert (found["hdr-nginx"].version, found["hdr-nginx"].version_status) == ("", "version_unknown")
     assert (found["hdr-php"].version, found["hdr-php"].version_status) == ("8.2.1", "exact")
 
@@ -132,16 +125,12 @@ def test_environment_rules():
 
 
 def test_javascript_routes():
-    paths = parsers.extract_js_paths(
-        'a("/api/users?x=1");b(`/rest/x/${id}/y`);c("/img/logo.png");d("/rest/")'
-    )
+    paths = parsers.extract_js_paths('a("/api/users?x=1");b(`/rest/x/${id}/y`);c("/img/logo.png");d("/rest/")')
     assert paths == ["/api/users", "/rest", "/rest/x/{param}/y"]
 
 
 def test_html_parser_survives_malformed_input():
-    page = parsers.parse_html(
-        "<title>A<b></title><a href='x'><a href=><form><input name=q><script>var a='<a href=z>'"
-    )
+    page = parsers.parse_html("<title>A<b></title><a href='x'><a href=><form><input name=q><script>var a='<a href=z>'")
     assert page.title.startswith("A") and page.links == ["x"] and page.forms[0][2] == ["q"]
     assert parsers.resolve("http://a.test/", "javascript:alert(1)") is None
     assert parsers.resolve("http://a.test/", "http://[bad") is None

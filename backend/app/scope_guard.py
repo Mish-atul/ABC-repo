@@ -18,8 +18,10 @@ NO_TRAFFIC_SCOPES = {"PUBLIC_SEED", "PASSIVE_ONLY"}
 AUTHORISED_SCOPES = {"AUTHORISED_LOW_IMPACT", "AUTHORISED_ACTIVE_TEST"}
 
 LOW_IMPACT = ("http_metadata", "crawl", "js_parse", "api_spec")
+# Runs when the scope allows it, a resolver is configured and the host is a name.
+OPTIONAL = ("dns_lookup",)
 ACTIVE = ("endpoint_verification",)
-CATEGORIES = LOW_IMPACT + ACTIVE
+CATEGORIES = LOW_IMPACT + OPTIONAL + ACTIVE
 PROFILES: dict[str, tuple[str, ...]] = {
     "PASSIVE_ONLY": (),
     "LOW_IMPACT_DISCOVERY": LOW_IMPACT,
@@ -88,9 +90,7 @@ def check_profile(scope: Scope, profile: str) -> Decision:
     if profile not in PROFILES:
         return deny("UNKNOWN_PROFILE", "The scan profile does not exist")
     if profile == "PASSIVE_ONLY":
-        return deny(
-            "PASSIVE_PROFILE", "Passive records are added through Seed import, which sends no traffic"
-        )
+        return deny("PASSIVE_PROFILE", "Passive records are added through Seed import, which sends no traffic")
     if profile == "LAB_ACTIVE_TEST" and scope.scope_type != "LAB":
         return deny("LAB_ONLY_PROFILE", "Active testing is restricted to the local lab")
     missing = [c for c in PROFILES[profile] if c not in scope.allowed_categories]

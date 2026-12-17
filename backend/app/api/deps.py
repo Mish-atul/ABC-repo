@@ -20,19 +20,17 @@ from ..store import audit
 COOKIE = "kav_session"
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 
+_REVIEW = {"asset.review", "data.export", "evidence.read", "service.manage", "simulate"}
 ROLES: dict[str, set[str]] = {
-    "platform_admin": {
-        "scan.control", "scope.manage", "asset.review", "data.import", "data.export", "evidence.read",
-        "audit.read", "emergency.stop", "emergency.release",
-    },
-    "security_analyst": {
-        "scan.control", "asset.review", "data.import", "data.export", "evidence.read", "emergency.stop",
-    },
-    "vulnerability_manager": {"asset.review", "data.export", "evidence.read"},
-    "third_party_analyst": {"asset.review", "data.export", "evidence.read"},
+    "platform_admin": _REVIEW
+    | {"scan.control", "scope.manage", "data.import", "audit.read", "emergency.stop", "emergency.release"}
+    | {"finding.review", "vendor.review", "remediation.approve", "feed.manage"},
+    "security_analyst": _REVIEW | {"scan.control", "data.import", "emergency.stop", "finding.review", "vendor.review"},
+    "vulnerability_manager": _REVIEW | {"finding.review", "remediation.approve", "feed.manage"},
+    "third_party_analyst": _REVIEW | {"vendor.review"},
     "executive_reader": set(),
     "auditor": {"audit.read", "data.export"},
-}  # fmt: skip
+}
 
 _hasher = PasswordHasher()
 _DUMMY_HASH = _hasher.hash(secrets.token_hex(16))
@@ -68,9 +66,7 @@ def check_throttle(db: Session, keys: list[str]) -> None:
     since = utcnow() - timedelta(seconds=settings.login_window_seconds)
     db.execute(delete(LoginFailure).where(LoginFailure.created_at < since))
     for key in keys:
-        failures = (
-            db.scalar(select(func.count()).select_from(LoginFailure).where(LoginFailure.key == key)) or 0
-        )
+        failures = db.scalar(select(func.count()).select_from(LoginFailure).where(LoginFailure.key == key)) or 0
         # One address may host several people, so it gets a higher ceiling than one account.
         limit = settings.login_max_failures * (4 if key.startswith("ip:") else 1)
         if failures >= limit:
@@ -124,20 +120,14 @@ class Context:
         )
 
 
-def context(
-    request: Request, db: Session = Depends(get_db), x_csrf_token: str = Header(default="")
-) -> Context:
+def context(request: Request, db: Session = Depends(get_db), x_csrf_token: str = Header(default="")) -> Context:
     token = request.cookies.get(COOKIE, "")
-    session = (
-        db.scalar(select(UserSession).where(UserSession.token_hash == token_hash(token))) if token else None
-    )
+    session = db.scalar(select(UserSession).where(UserSession.token_hash == token_hash(token))) if token else None
     user = db.get(User, session.user_id) if session else None
     if session is None or user is None or not user.active or session.expires_at <= utcnow():
         raise ApiError(401, "NOT_AUTHENTICATED", "Sign in to continue")
     if request.method not in SAFE_METHODS and not secrets.compare_digest(x_csrf_token, session.csrf_token):
-        raise ApiError(
-            403, "CSRF_REJECTED", "The request could not be verified. Reload the page and try again."
-        )
+        raise ApiError(403, "CSRF_REJECTED", "The request could not be verified. Reload the page and try again.")
     return Context(db, user, session, request.state.correlation_id)
 
 

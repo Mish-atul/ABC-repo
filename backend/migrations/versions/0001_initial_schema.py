@@ -123,9 +123,7 @@ def upgrade() -> None:
         batch_op.create_index(batch_op.f("ix_audit_events_action"), ["action"], unique=False)
         batch_op.create_index(batch_op.f("ix_audit_events_actor"), ["actor"], unique=False)
         batch_op.create_index(batch_op.f("ix_audit_events_correlation_id"), ["correlation_id"], unique=False)
-        batch_op.create_index(
-            batch_op.f("ix_audit_events_organisation_id"), ["organisation_id"], unique=False
-        )
+        batch_op.create_index(batch_op.f("ix_audit_events_organisation_id"), ["organisation_id"], unique=False)
 
     op.create_table(
         "memberships",
@@ -336,9 +334,7 @@ def upgrade() -> None:
         sa.UniqueConstraint("scan_job_id"),
     )
     with op.batch_alter_table("scan_snapshots", schema=None) as batch_op:
-        batch_op.create_index(
-            batch_op.f("ix_scan_snapshots_organisation_id"), ["organisation_id"], unique=False
-        )
+        batch_op.create_index(batch_op.f("ix_scan_snapshots_organisation_id"), ["organisation_id"], unique=False)
         batch_op.create_index(batch_op.f("ix_scan_snapshots_scope_id"), ["scope_id"], unique=False)
 
     op.create_table(
@@ -447,15 +443,9 @@ def upgrade() -> None:
         sa.UniqueConstraint("source_asset_id", "target_asset_id", "relationship_type"),
     )
     with op.batch_alter_table("relationships", schema=None) as batch_op:
-        batch_op.create_index(
-            batch_op.f("ix_relationships_organisation_id"), ["organisation_id"], unique=False
-        )
-        batch_op.create_index(
-            batch_op.f("ix_relationships_source_asset_id"), ["source_asset_id"], unique=False
-        )
-        batch_op.create_index(
-            batch_op.f("ix_relationships_target_asset_id"), ["target_asset_id"], unique=False
-        )
+        batch_op.create_index(batch_op.f("ix_relationships_organisation_id"), ["organisation_id"], unique=False)
+        batch_op.create_index(batch_op.f("ix_relationships_source_asset_id"), ["source_asset_id"], unique=False)
+        batch_op.create_index(batch_op.f("ix_relationships_target_asset_id"), ["target_asset_id"], unique=False)
 
     op.create_table(
         "technologies",
@@ -492,9 +482,7 @@ def upgrade() -> None:
     )
     with op.batch_alter_table("technologies", schema=None) as batch_op:
         batch_op.create_index(batch_op.f("ix_technologies_asset_id"), ["asset_id"], unique=False)
-        batch_op.create_index(
-            batch_op.f("ix_technologies_organisation_id"), ["organisation_id"], unique=False
-        )
+        batch_op.create_index(batch_op.f("ix_technologies_organisation_id"), ["organisation_id"], unique=False)
 
     # ### end Alembic commands ###
 

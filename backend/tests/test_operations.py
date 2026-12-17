@@ -41,6 +41,7 @@ def test_migration_from_empty_previous_and_back(tmp_path):
     conn.close()
 
 
+@pytest.mark.skipif("KAV_TEST_DATABASE_URL" in os.environ, reason="PostgreSQL uses pg_dump instead")
 def test_backup_restore_and_corrupt_backup(world, db, tmp_path):
     live = Path(get_settings().resolved_database_url().removeprefix("sqlite:///"))
     copy = tmp_path / "b" / "backup.db"

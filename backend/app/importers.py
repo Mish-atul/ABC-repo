@@ -1,16 +1,20 @@
 """Passive importers. They parse documents supplied by an operator and never open a network connection."""
 
+import ipaddress
 import json
-from datetime import UTC, date, datetime, time
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .db import utcnow
 from .discovery.parsers import SpecError, parse_openapi
-from .models import Asset, Organisation, ScanEvent, ScanJob, new_id
-from .normalise import InvalidTarget, normalise_host, parse_ip, parse_url, path_template
+from .intel.correlate import refang
+from .models import Asset, Organisation, ScanEvent, ScanJob, ThreatIndicator, new_id
+from .normalise import InvalidTarget, normalise_host, parse_ip, parse_url, path_template, redact_url
+from .redaction import redact
 from .store import save_evidence, upsert_asset, upsert_endpoint, upsert_relationship
 
 Confidence = Literal["High", "Medium", "Low", "Unverified"]
@@ -85,9 +89,7 @@ def _job(db: Session, org: Organisation, actor: str, result: dict[str, Any]) -> 
 
 def _finish(db: Session, job: ScanJob, result: dict[str, Any]) -> dict[str, Any]:
     job.result = result
-    summary = (
-        f"Imported {result['imported']} records, rejected {len(result['rejected'])}. No traffic was sent."
-    )
+    summary = f"Imported {result['imported']} records, rejected {len(result['rejected'])}. No traffic was sent."
     db.add(ScanEvent(scan_job_id=job.id, kind="completed", message=summary))
     return {"job_id": job.id, **result}
 
@@ -108,8 +110,8 @@ def import_seed(db: Session, org: Organisation, text: str, actor: str) -> dict[s
     except ValidationError as exc:
         first = exc.errors()[0]
         raise ImportRejected(f"{'.'.join(map(str, first['loc']))}: {first['msg']}") from exc
-    if org.data_mode == "LOCAL_LAB" and document.source_class == "PUBLIC_SOURCE":
-        raise ImportRejected("Public-source records cannot be imported into the local lab workspace")
+    if org.data_mode != "PUBLIC_SEED" and document.source_class == "PUBLIC_SOURCE":
+        raise ImportRejected("Public-source records belong in a public seed workspace")
 
     job = _job(db, org, actor, {})
     rejected: list[dict[str, Any]] = []
@@ -191,7 +193,7 @@ def import_certificates(db: Session, org: Organisation, text: str, actor: str) -
     if not isinstance(rows, list) or not rows or len(rows) > 5000:
         raise ImportRejected("Expected a JSON list of 1 to 5000 certificate entries")
     job = _job(db, org, actor, {})
-    source_class = "SIMULATED" if org.data_mode == "LOCAL_LAB" else "PUBLIC_SOURCE"
+    source_class = "PUBLIC_SOURCE" if org.data_mode == "PUBLIC_SEED" else "SIMULATED"
     rejected, imported = [], 0
     for index, row in enumerate(rows):
         try:
@@ -261,9 +263,7 @@ def import_certificates(db: Session, org: Organisation, text: str, actor: str) -
             )
     if not imported:
         raise ImportRejected("No valid certificate entries were found")
-    return _finish(
-        db, job, {"dataset": "Certificate Transparency", "imported": imported, "rejected": rejected}
-    )
+    return _finish(db, job, {"dataset": "Certificate Transparency", "imported": imported, "rejected": rejected})
 
 
 def import_openapi(db: Session, org: Organisation, asset: Asset, text: str, actor: str) -> dict[str, Any]:
@@ -303,3 +303,182 @@ def import_openapi(db: Session, org: Organisation, asset: Asset, text: str, acto
             documentation_reference="Uploaded specification",
         )
     return _finish(db, job, {"dataset": "API specification", "imported": len(operations), "rejected": []})
+
+
+# --- threat indicators and networks ---------------------------------------------------------------------
+
+CATEGORIES = (
+    "phishing", "malicious_domain", "malicious_ip", "malware_infrastructure", "extortion_claim",
+    "credential_exposure_alert", "vendor_incident",
+)  # fmt: skip
+CLAIMS = ("unverified_claim", "reported_incident", "provider_alert", "confirmed_by_source")
+
+
+class IndicatorRecord(BaseModel):
+    """Metadata only. There is deliberately no field for credentials or leaked content."""
+
+    model_config = ConfigDict(extra="forbid")
+    type: Literal["domain", "ip", "url", "certificate"]
+    value: str = Field(min_length=2, max_length=1000)
+    category: Literal[CATEGORIES]  # type: ignore[valid-type]
+    claim_status: Literal[CLAIMS] = "unverified_claim"  # type: ignore[valid-type]
+    confidence: Confidence = "Low"
+    reference: str = Field(min_length=3, max_length=1000)
+    first_seen: date
+    last_seen: date
+    expires: date | None = None
+    handling: Literal["TLP:CLEAR", "TLP:GREEN", "TLP:AMBER"] = "TLP:CLEAR"
+    tags: list[str] = Field(default_factory=list, max_length=20)
+
+
+class IndicatorDocument(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    source_name: str = Field(min_length=3, max_length=200)
+    source_class: Literal["PUBLIC_SOURCE", "SIMULATED", "PROVIDER"]
+    indicators: list[dict[str, Any]] = Field(min_length=1, max_length=5000)
+
+
+DEFAULT_EXPIRY = {"ip": 30, "url": 30, "domain": 90, "certificate": 180}
+
+
+def _misp(document: dict[str, Any]) -> dict[str, Any]:
+    """Translate one MISP event. Attribute types outside this list are reported as rejected."""
+    event = document["Event"]
+    kinds = {"domain": "domain", "hostname": "domain", "ip-dst": "ip", "ip-src": "ip", "url": "url",
+             "x509-fingerprint-sha1": "certificate"}  # fmt: skip
+    category = {"domain": "malicious_domain", "ip": "malicious_ip", "url": "malware_infrastructure"}
+    out = []
+    for item in event.get("Attribute", []):
+        kind = kinds.get(item.get("type", ""), str(item.get("type")))
+        seen = datetime.fromtimestamp(int(item.get("timestamp", 0)), UTC).date().isoformat()
+        out.append({
+            "type": kind, "value": item.get("value", ""), "category": category.get(kind, "malware_infrastructure"),
+            "claim_status": "provider_alert", "confidence": "Medium" if item.get("to_ids") else "Low",
+            "reference": f"MISP event {event.get('uuid', 'unknown')}", "first_seen": seen, "last_seen": seen,
+        })  # fmt: skip
+    name = str(event.get("Orgc", {}).get("name", "unknown"))
+    return {"source_name": f"MISP: {name}", "source_class": "PUBLIC_SOURCE", "indicators": out}
+
+
+def import_indicators(db: Session, org: Organisation, text: str, actor: str) -> dict[str, Any]:
+    raw = _load(text)
+    try:
+        if isinstance(raw, dict) and "Event" in raw:
+            raw = _misp(raw)
+        document = IndicatorDocument.model_validate(raw)
+    except (ValidationError, KeyError, TypeError, ValueError) as exc:
+        detail = exc.errors()[0]["msg"] if isinstance(exc, ValidationError) else "malformed MISP event"
+        raise ImportRejected(f"Not an indicator file: {detail}") from exc
+    if org.data_mode == "PUBLIC_SEED" and document.source_class == "SIMULATED":
+        raise ImportRejected("Simulated indicators cannot be mixed with public records")
+    job = _job(db, org, actor, {})
+    rejected: list[dict[str, Any]] = []
+    good = 0
+    for index, item in enumerate(document.indicators):
+        try:
+            record = IndicatorRecord.model_validate(item)
+            value = refang(record.value)
+            if record.type == "domain":
+                value = normalise_host(value)
+            elif record.type == "ip":
+                address = parse_ip(value)
+                if address is None:
+                    raise InvalidTarget("Not an IP address")
+                value = str(address)
+            elif record.type == "url":
+                value = redact_url(parse_url(value).url)
+            else:
+                value = value.lower().replace(":", "")
+        except ValidationError as exc:
+            first = exc.errors()[0]
+            rejected.append({"index": index, "reason": f"{'.'.join(map(str, first['loc']))}: {first['msg']}"})
+            continue
+        except InvalidTarget as exc:
+            rejected.append({"index": index, "reason": str(exc)})
+            continue
+        first_seen, last_seen = (datetime.combine(d, time(), UTC) for d in (record.first_seen, record.last_seen))
+        expires = (
+            datetime.combine(record.expires, time(), UTC)
+            if record.expires
+            else last_seen + timedelta(days=DEFAULT_EXPIRY[record.type])
+        )
+        row = db.scalar(
+            select(ThreatIndicator).where(
+                ThreatIndicator.organisation_id == org.id,
+                ThreatIndicator.source_name == document.source_name,
+                ThreatIndicator.indicator_type == record.type,
+                ThreatIndicator.value == value,
+            )
+        )
+        if row is None:
+            row = ThreatIndicator(
+                organisation_id=org.id, source_name=document.source_name, indicator_type=record.type, value=value,
+                first_seen_at=first_seen, last_seen_at=last_seen, expires_at=expires, source_reference="",
+                source_class=document.source_class, category=record.category, claim_status=record.claim_status,
+                confidence=record.confidence,
+            )  # fmt: skip
+            db.add(row)
+        row.first_seen_at, row.last_seen_at = (
+            min(row.first_seen_at, first_seen),
+            max(row.last_seen_at, last_seen),
+        )
+        row.expires_at = max(row.expires_at, expires)
+        row.category, row.claim_status = record.category, record.claim_status
+        row.confidence, row.handling = record.confidence, record.handling
+        row.source_reference, row.tags = redact(record.reference)[0], [redact(t)[0][:60] for t in record.tags]
+        db.flush()
+        good += 1
+    if not good:
+        raise ImportRejected("No valid indicators: " + "; ".join(r["reason"] for r in rejected[:3]))
+    return _finish(db, job, {"dataset": document.source_name, "imported": good, "rejected": rejected})
+
+
+class NetworkRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    prefix: str
+    asn: int = Field(ge=1, le=4_294_967_295)
+    as_name: str = Field(min_length=1, max_length=200)
+    provider_kind: Literal["cloud", "cdn", "hosting", "isp", "enterprise", "unknown"] = "unknown"
+    source_url: str = Field(min_length=8, max_length=1000)
+    collected_on: date
+
+
+def import_networks(db: Session, org: Organisation, text: str, actor: str) -> dict[str, Any]:
+    """Add ASN facts to IP addresses that are already stored. It never creates addresses from a range."""
+    rows = _load(text)
+    if not isinstance(rows, list) or not 0 < len(rows) <= 5000:
+        raise ImportRejected("Expected a JSON list of 1 to 5000 network records")
+    job = _job(db, org, actor, {})
+    networks, rejected = [], []
+    for index, row in enumerate(rows):
+        try:
+            record = NetworkRecord.model_validate(row)
+            networks.append((ipaddress.ip_network(record.prefix), record))
+        except ValueError as exc:
+            detail = exc.errors()[0]["msg"] if isinstance(exc, ValidationError) else str(exc)
+            rejected.append({"index": index, "reason": detail})
+    updated = 0
+    addresses = select(Asset).where(Asset.organisation_id == org.id, Asset.asset_type == "ip_address")
+    for asset in db.scalars(addresses):
+        ip = ipaddress.ip_address(asset.canonical_identifier)
+        hits = [(net, r) for net, r in networks if ip.version == net.version and ip in net]
+        if not hits:
+            continue
+        net, record = max(hits, key=lambda h: h[0].prefixlen)
+        evidence = save_evidence(
+            db, organisation_id=org.id, scan_job_id=job.id, evidence_type="network_registry",
+            source_name="Network registry import", source_reference=record.source_url, collector="network-import/0.1",
+            source_class=asset.source_class, content=record.model_dump_json(indent=2), at=utcnow(),
+        )  # fmt: skip
+        upsert_asset(
+            db, organisation_id=org.id, asset_type="ip_address", identifier=asset.canonical_identifier,
+            evidence=evidence, confidence="Medium",
+            attributes={
+                "asn": record.asn, "as_name": record.as_name, "prefix": str(net), "provider_kind": record.provider_kind,
+                "shared_hosting": record.provider_kind in ("cloud", "cdn", "hosting"),
+            },
+        )  # fmt: skip
+        updated += 1
+    if not networks:
+        raise ImportRejected("No valid network records")
+    return _finish(db, job, {"dataset": "Network registry", "imported": updated, "rejected": rejected})

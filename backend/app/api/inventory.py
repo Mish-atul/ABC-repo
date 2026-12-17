@@ -14,6 +14,7 @@ from .. import __version__
 from ..config import get_settings
 from ..db import get_db, utcnow
 from ..discovery.client import emergency_stop_engaged
+from ..intel import feeds, remarks
 from ..models import (
     AnalystNote,
     Asset,
@@ -21,10 +22,12 @@ from ..models import (
     AuditEvent,
     Endpoint,
     Evidence,
+    FeedState,
     Organisation,
     Relationship,
     ScanJob,
     ScanSnapshot,
+    Schedule,
     ServiceHeartbeat,
     TechnologyFingerprint,
 )
@@ -120,9 +123,7 @@ def _decorate(db: Session, assets: list[Asset]) -> list[s.AssetOut]:
     counts: dict[str, int] = {
         row[0]: row[1]
         for row in db.execute(
-            select(Endpoint.asset_id, func.count())
-            .where(Endpoint.asset_id.in_(ids))
-            .group_by(Endpoint.asset_id)
+            select(Endpoint.asset_id, func.count()).where(Endpoint.asset_id.in_(ids)).group_by(Endpoint.asset_id)
         )
     }
     out = []
@@ -146,14 +147,12 @@ def list_assets(
     return s.Page(items=_decorate(ctx.db, rows), total=total, page=paging.page, page_size=paging.page_size)
 
 
-def _csv(ctx: Context, org: Organisation, name: str, body: str, count: int) -> Response:
+def csv_response(ctx: Context, org: Organisation, name: str, body: str, count: int) -> Response:
     ctx.audit(f"export.{name}", "export", name, f"Exported {count} {name} as CSV", organisation_id=org.id)
     ctx.db.commit()
     stamp = utcnow().strftime("%Y%m%d-%H%M")
     filename = f"kavachsetu-{org.data_mode.lower()}-{name}-{stamp}.csv"
-    return Response(
-        body, media_type="text/csv", headers={"Content-Disposition": f'attachment; filename="{filename}"'}
-    )
+    return Response(body, media_type="text/csv", headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
 
 @router.get("/organisations/{org_id}/assets.csv")
@@ -184,7 +183,7 @@ def export_assets(
             for a in rows
         ),
     )
-    return _csv(ctx, org, "assets", body, len(rows))
+    return csv_response(ctx, org, "assets", body, len(rows))
 
 
 @router.get("/organisations/{org_id}/assets/{asset_id}")
@@ -286,9 +285,7 @@ def review_asset(
 
 
 @router.post("/organisations/{org_id}/assets/{asset_id}/notes", status_code=201)
-def add_note(
-    org_id: str, asset_id: str, body: s.NoteIn, ctx: Context = Depends(require("asset.review"))
-) -> s.NoteOut:
+def add_note(org_id: str, asset_id: str, body: s.NoteIn, ctx: Context = Depends(require("asset.review"))) -> s.NoteOut:
     org = member_org(org_id, ctx)
     asset = _find_asset(ctx, org, asset_id)
     note = AnalystNote(asset_id=asset.id, author=ctx.user.username, body=redact(body.body)[0])
@@ -341,9 +338,7 @@ def list_endpoints(
     )  # fmt: skip
     rows, total = paginate(ctx.db, stmt, paging, ENDPOINT_SORTS, "path", Endpoint.id)
     names = _names(ctx.db, {r.asset_id for r in rows})
-    items = [
-        s.EndpointOut.model_validate(r).model_copy(update={"asset_name": names[r.asset_id]}) for r in rows
-    ]
+    items = [s.EndpointOut.model_validate(r).model_copy(update={"asset_name": names[r.asset_id]}) for r in rows]
     return s.Page(items=items, total=total, page=paging.page, page_size=paging.page_size)
 
 
@@ -363,9 +358,7 @@ def export_endpoints(
         org.id, paging.q, asset_id=asset_id, method=method, api_type=api_type, basis=basis,
         authentication=authentication,
     )  # fmt: skip
-    rows = ctx.db.scalars(
-        ordered(stmt, paging.sort, ENDPOINT_SORTS, "path", Endpoint.id).limit(EXPORT_LIMIT)
-    ).all()
+    rows = ctx.db.scalars(ordered(stmt, paging.sort, ENDPOINT_SORTS, "path", Endpoint.id).limit(EXPORT_LIMIT)).all()
     names = _names(ctx.db, {r.asset_id for r in rows})
     header = ["asset", "method", "path", "parameters", "basis", "api_type", "version", "status"]
     header += ["authentication", "source", "first_seen_utc", "last_seen_utc"]
@@ -378,7 +371,7 @@ def export_endpoints(
             for e in rows
         ),
     )
-    return _csv(ctx, org, "endpoints", body, len(rows))
+    return csv_response(ctx, org, "endpoints", body, len(rows))
 
 
 @router.get("/organisations/{org_id}/technologies")
@@ -409,9 +402,7 @@ def list_technologies(
     }
     rows, total = paginate(ctx.db, stmt, paging, sorts, "product", tech.id)
     names = _names(ctx.db, {r.asset_id for r in rows})
-    items = [
-        s.TechnologyOut.model_validate(r).model_copy(update={"asset_name": names[r.asset_id]}) for r in rows
-    ]
+    items = [s.TechnologyOut.model_validate(r).model_copy(update={"asset_name": names[r.asset_id]}) for r in rows]
     return s.Page(items=items, total=total, page=paging.page, page_size=paging.page_size)
 
 
@@ -460,6 +451,7 @@ def get_evidence(
     return s.EvidenceDetailOut(
         **s.EvidenceOut.model_validate(evidence).model_dump(),
         content=evidence.content,
+        expired_at=evidence.expired_at,
         hash_verified=digest(evidence.content) == evidence.content_hash,
     )
 
@@ -475,9 +467,7 @@ def list_audit(
 ) -> s.Page[s.AuditOut]:
     """Workspace events plus platform events such as sign-ins, which belong to no workspace."""
     org = member_org(org_id, ctx)
-    stmt = select(AuditEvent).where(
-        or_(AuditEvent.organisation_id == org.id, AuditEvent.organisation_id.is_(None))
-    )
+    stmt = select(AuditEvent).where(or_(AuditEvent.organisation_id == org.id, AuditEvent.organisation_id.is_(None)))
     for name, value in {"actor": actor, "outcome": outcome, "object_id": object_id}.items():
         if value:
             stmt = stmt.where(getattr(AuditEvent, name) == value)
@@ -510,9 +500,7 @@ def overview(org_id: str, ctx: Context = Depends(context)) -> dict[str, Any]:
     def count(stmt: Any) -> int:
         return db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
 
-    def filtered(
-        environment: str = "", lifecycle: str = "", freshness: str = "", needs_review: bool = False
-    ) -> int:
+    def filtered(environment: str = "", lifecycle: str = "", freshness: str = "", needs_review: bool = False) -> int:
         filters = AssetFilters("", environment, "", "", lifecycle, "", "", freshness, needs_review)
         return count(filters.apply(org.id))
 
@@ -540,9 +528,7 @@ def overview(org_id: str, ctx: Context = Depends(context)) -> dict[str, Any]:
         .order_by(func.count().desc(), Asset.asset_type)
     )
     basis = db.execute(
-        select(Endpoint.basis, func.count())
-        .where(Endpoint.organisation_id == org.id)
-        .group_by(Endpoint.basis)
+        select(Endpoint.basis, func.count()).where(Endpoint.organisation_id == org.id).group_by(Endpoint.basis)
     )
     return {
         "generated_at": utcnow(),
@@ -599,9 +585,7 @@ def search(org_id: str, q: str = Query(min_length=2, max_length=200), ctx: Conte
         .limit(5)
     )
     return {
-        "assets": [
-            {"id": a.id, "name": a.display_name, "type": a.asset_type, "seen": a.last_seen_at} for a in assets
-        ],
+        "assets": [{"id": a.id, "name": a.display_name, "type": a.asset_type, "seen": a.last_seen_at} for a in assets],
         "endpoints": [{"id": e.id, "path": e.path, "method": e.method, "basis": e.basis} for e in endpoints],
         "technologies": [{"product": p, "count": n} for p, n in products],
     }
@@ -645,7 +629,23 @@ def system_health(ctx: Context = Depends(context)) -> dict[str, Any]:
             "detail": f"Worker is {beat.detail.get('state')}",
             "checked_at": beat.at,
         }
-    not_built = "Not implemented in this release"
+    held = ctx.db.scalar(select(func.count()).select_from(Schedule).where(Schedule.hold_reason != "")) or 0
+    total = ctx.db.scalar(select(func.count()).select_from(Schedule).where(Schedule.enabled.is_(True))) or 0
+    running = worker["state"] == "healthy"
+    scheduler = {
+        "state": "unavailable" if not running else "warning" if held else "healthy" if total else "idle",
+        "detail": f"{total} enabled, {held} on hold" if running else "Schedules run inside the scan worker",
+        "checked_at": worker["checked_at"],
+    }
+    provider = remarks.provider()
+    ok, detail = provider.health() if provider else (False, "Not configured. Remarks use templates.")
+    model = {"state": "healthy" if ok else "disabled" if provider is None else "unavailable", "detail": detail}
+    states = [ctx.db.get(FeedState, name) for name in feeds.SOURCES]
+    good = sum(s is not None and s.status == "ok" and not feeds.is_stale(s) for s in states)
+    feed = {
+        "state": "healthy" if good == len(states) else "warning" if any(states) else "never_imported",
+        "detail": f"{good} of {len(states)} sources are current",
+    }
     return {
         "environment": get_settings().environment.upper(),
         "version": __version__,
@@ -655,8 +655,8 @@ def system_health(ctx: Context = Depends(context)) -> dict[str, Any]:
             {"name": "API", "state": "healthy", "detail": "Serving requests", "checked_at": now},
             {"name": "Database", **database, "checked_at": now},
             {"name": "Scan worker", **worker},
-            {"name": "48-hour scheduler", "state": "not_built", "detail": not_built, "checked_at": None},
-            {"name": "Local AI model", "state": "not_built", "detail": not_built, "checked_at": None},
-            {"name": "Vulnerability feeds", "state": "not_built", "detail": not_built, "checked_at": None},
+            {"name": "Scheduler", **scheduler},
+            {"name": "Local AI model", **model, "checked_at": now},
+            {"name": "Vulnerability feeds", **feed, "checked_at": now},
         ],
     }

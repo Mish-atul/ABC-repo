@@ -2,19 +2,22 @@
 
 import hashlib
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .config import get_settings
+from .db import utcnow
 from .models import (
     Asset,
     AssetObservation,
     AuditEvent,
+    Dependency,
     Endpoint,
     Evidence,
+    Finding,
     Relationship,
     TechnologyFingerprint,
     new_id,
@@ -299,6 +302,20 @@ def upsert_relationship(
     db.flush()
 
 
+def expire_evidence(db: Session, days: int) -> int:
+    """Drop old content that no current record relies on. The row, its source and its hash remain."""
+    in_use: set[str] = set()
+    for model in (Endpoint, TechnologyFingerprint, Relationship, Finding, Dependency):
+        in_use |= set(db.scalars(select(model.evidence_id)))
+    cutoff = utcnow() - timedelta(days=days)
+    count = 0
+    for row in db.scalars(select(Evidence).where(Evidence.created_at < cutoff, Evidence.expired_at.is_(None))):
+        if row.id not in in_use:
+            row.content, row.expired_at = "", utcnow()
+            count += 1
+    return count
+
+
 def mark_conflicts(db: Session, asset_id: str, since: datetime) -> None:
     """Different exact versions of one product seen in the same scan lower confidence on both."""
     rows = db.scalars(select(TechnologyFingerprint).where(TechnologyFingerprint.asset_id == asset_id)).all()
@@ -308,9 +325,7 @@ def mark_conflicts(db: Session, asset_id: str, since: datetime) -> None:
             versions.setdefault(row.product, set()).add(row.version)
     for row in rows:
         row.conflict = (
-            row.version_status == "exact"
-            and row.last_seen_at >= since
-            and len(versions.get(row.product, ())) > 1
+            row.version_status == "exact" and row.last_seen_at >= since and len(versions.get(row.product, ())) > 1
         )
         if row.conflict:
             row.confidence = "Low"

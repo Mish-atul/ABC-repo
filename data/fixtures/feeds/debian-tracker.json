@@ -1,0 +1,227 @@
+{
+ "nginx": {
+  "CVE-2021-23017": {
+   "description": "A security issue in nginx resolver was identified, which might allow an attacker who is able to forge UDP packets from the DNS server to cause 1-byte memory overwrite, resulting in worker process crash or potential other impact.",
+   "debianbug": 989095,
+   "scope": "local",
+   "releases": {
+    "bookworm": {
+     "status": "resolved",
+     "repositories": {
+      "bookworm": "1.22.1-9+deb12u9",
+      "bookworm-security": "1.22.1-9+deb12u12"
+     },
+     "fixed_version": "1.18.0-6.1",
+     "urgency": "not yet assigned"
+    },
+    "forky": {
+     "status": "resolved",
+     "repositories": {
+      "forky": "1.30.6-8"
+     },
+     "fixed_version": "1.18.0-6.1",
+     "urgency": "not yet assigned"
+    },
+    "sid": {
+     "status": "resolved",
+     "repositories": {
+      "sid": "1.30.6-8"
+     },
+     "fixed_version": "1.18.0-6.1",
+     "urgency": "not yet assigned"
+    },
+    "trixie": {
+     "status": "resolved",
+     "repositories": {
+      "trixie": "1.26.3-3+deb13u10",
+      "trixie-security": "1.26.3-3+deb13u12"
+     },
+     "fixed_version": "1.18.0-6.1",
+     "urgency": "not yet assigned"
+    }
+   }
+  },
+  "CVE-2022-41741": {
+   "description": "NGINX Open Source before versions 1.23.2 and 1.22.1, NGINX Open Source Subscription before versions R2 P1 and R1 P1, and NGINX Plus before versions R27 P1 and R26 P1 have a vulnerability in the module ngx_http_mp4_module that might allow a local attacker to corrupt NGINX worker memory, resulting in its termination or potential other impact using a specially crafted audio or video file. The issue affects only NGINX products that are built with the ngx_http_mp4_module, when the mp4 directive is used in the configuration file. Further, the attack is possible only if an attacker can trigger processing of a specially crafted audio or video file with the module ngx_http_mp4_module.",
+   "scope": "local",
+   "releases": {
+    "bookworm": {
+     "status": "resolved",
+     "repositories": {
+      "bookworm": "1.22.1-9+deb12u9",
+      "bookworm-security": "1.22.1-9+deb12u12"
+     },
+     "fixed_version": "1.22.1-1",
+     "urgency": "not yet assigned"
+    },
+    "forky": {
+     "status": "resolved",
+     "repositories": {
+      "forky": "1.30.6-8"
+     },
+     "fixed_version": "1.22.1-1",
+     "urgency": "not yet assigned"
+    },
+    "sid": {
+     "status": "resolved",
+     "repositories": {
+      "sid": "1.30.6-8"
+     },
+     "fixed_version": "1.22.1-1",
+     "urgency": "not yet assigned"
+    },
+    "trixie": {
+     "status": "resolved",
+     "repositories": {
+      "trixie": "1.26.3-3+deb13u10",
+      "trixie-security": "1.26.3-3+deb13u12"
+     },
+     "fixed_version": "1.22.1-1",
+     "urgency": "not yet assigned"
+    }
+   }
+  },
+  "CVE-2023-44487": {
+   "description": "The HTTP/2 protocol allows a denial of service (server resource consumption) because request cancellation can reset many streams quickly, as exploited in the wild in August through October 2023.",
+   "debianbug": 1053770,
+   "scope": "local",
+   "releases": {
+    "bookworm": {
+     "status": "resolved",
+     "repositories": {
+      "bookworm": "1.22.1-9+deb12u9",
+      "bookworm-security": "1.22.1-9+deb12u12"
+     },
+     "fixed_version": "1.22.1-9+deb12u11",
+     "urgency": "not yet assigned"
+    },
+    "forky": {
+     "status": "resolved",
+     "repositories": {
+      "forky": "1.30.6-8"
+     },
+     "fixed_version": "1.24.0-2",
+     "urgency": "unimportant"
+    },
+    "sid": {
+     "status": "resolved",
+     "repositories": {
+      "sid": "1.30.6-8"
+     },
+     "fixed_version": "1.24.0-2",
+     "urgency": "unimportant"
+    },
+    "trixie": {
+     "status": "resolved",
+     "repositories": {
+      "trixie": "1.26.3-3+deb13u10",
+      "trixie-security": "1.26.3-3+deb13u12"
+     },
+     "fixed_version": "1.24.0-2",
+     "urgency": "unimportant"
+    }
+   }
+  }
+ },
+ "php8.2": {
+  "CVE-2024-4577": {
+   "description": "In PHP versions\u00a08.1.* before 8.1.29, 8.2.* before 8.2.20, 8.3.* before 8.3.8, when using Apache and PHP-CGI on Windows, if the system is set up to use certain code pages, Windows may use \"Best-Fit\" behavior to replace characters in command line given to\u00a0Win32 API functions. PHP CGI module may misinterpret those characters as PHP options, which may allow a malicious user to pass options to PHP binary being run, and thus reveal the source code of scripts, run arbitrary PHP code on the server, etc.",
+   "scope": "local",
+   "releases": {
+    "bookworm": {
+     "status": "resolved",
+     "repositories": {
+      "bookworm": "8.2.32-1~deb12u1",
+      "bookworm-security": "8.2.36-1~deb12u1"
+     },
+     "fixed_version": "0",
+     "urgency": "unimportant"
+    }
+   }
+  }
+ },
+ "apache2": {
+  "CVE-2021-41773": {
+   "description": "A flaw was found in a change made to path normalization in Apache HTTP Server 2.4.49. An attacker could use a path traversal attack to map URLs to files outside the directories configured by Alias-like directives. If files outside of these directories are not protected by the usual default configuration \"require all denied\", these requests can succeed. If CGI scripts are also enabled for these aliased pathes, this could allow for remote code execution. This issue is known to be exploited in the wild. This issue only affects Apache 2.4.49 and not earlier versions. The fix in Apache HTTP Server 2.4.50 was found to be incomplete, see CVE-2021-42013.",
+   "scope": "local",
+   "releases": {
+    "bookworm": {
+     "status": "resolved",
+     "repositories": {
+      "bookworm": "2.4.68-1~deb12u1",
+      "bookworm-security": "2.4.72-1~deb12u1"
+     },
+     "fixed_version": "2.4.50-1",
+     "urgency": "not yet assigned"
+    },
+    "forky": {
+     "status": "resolved",
+     "repositories": {
+      "forky": "2.4.72-1"
+     },
+     "fixed_version": "2.4.50-1",
+     "urgency": "not yet assigned"
+    },
+    "sid": {
+     "status": "resolved",
+     "repositories": {
+      "sid": "2.4.72-1"
+     },
+     "fixed_version": "2.4.50-1",
+     "urgency": "not yet assigned"
+    },
+    "trixie": {
+     "status": "resolved",
+     "repositories": {
+      "trixie": "2.4.71-1~deb13u1",
+      "trixie-security": "2.4.72-1~deb13u1"
+     },
+     "fixed_version": "2.4.50-1",
+     "urgency": "not yet assigned"
+    }
+   }
+  }
+ },
+ "openssl": {
+  "CVE-2021-3449": {
+   "description": "An OpenSSL TLS server may crash if sent a maliciously crafted renegotiation ClientHello message from a client. If a TLSv1.2 renegotiation ClientHello omits the signature_algorithms extension (where it was present in the initial ClientHello), but includes a signature_algorithms_cert extension then a NULL pointer dereference will result, leading to a crash and a denial of service attack. A server is only vulnerable if it has TLSv1.2 and renegotiation enabled (which is the default configuration). OpenSSL TLS clients are not impacted by this issue. All OpenSSL 1.1.1 versions are affected by this issue. Users of these versions should upgrade to OpenSSL 1.1.1k. OpenSSL 1.0.2 is not impacted by this issue. Fixed in OpenSSL 1.1.1k (Affected 1.1.1-1.1.1j).",
+   "scope": "local",
+   "releases": {
+    "bookworm": {
+     "status": "resolved",
+     "repositories": {
+      "bookworm": "3.0.20-1~deb12u2",
+      "bookworm-security": "3.0.22-1~deb12u2"
+     },
+     "fixed_version": "1.1.1k-1",
+     "urgency": "not yet assigned"
+    },
+    "forky": {
+     "status": "resolved",
+     "repositories": {
+      "forky": "3.6.5-2"
+     },
+     "fixed_version": "1.1.1k-1",
+     "urgency": "not yet assigned"
+    },
+    "sid": {
+     "status": "resolved",
+     "repositories": {
+      "sid": "3.6.5-2"
+     },
+     "fixed_version": "1.1.1k-1",
+     "urgency": "not yet assigned"
+    },
+    "trixie": {
+     "status": "resolved",
+     "repositories": {
+      "trixie": "3.5.9-1~deb13u1",
+      "trixie-security": "3.5.10-1~deb13u1"
+     },
+     "fixed_version": "1.1.1k-1",
+     "urgency": "not yet assigned"
+    }
+   }
+  }
+ }
+}

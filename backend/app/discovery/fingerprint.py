@@ -3,7 +3,7 @@
 import re
 from dataclasses import dataclass, field
 
-V = r"(\d+(?:\.\d+){1,3}(?:-[\w.]+)?)"
+V = r"(\d+(?:\.\d+){1,3}[a-z]?(?:-[\w.+~]+)?)"
 
 
 @dataclass(frozen=True)
@@ -63,6 +63,21 @@ RULES = [
         r"\"ng-version\",\s*\"(\d+\.\d+\.\d+)\"",
         "Medium",
     ),
+    _r("hdr-openssl", "OpenSSL", "Library", "header:server", rf"openssl/{V}", "Medium"),
+    _r("hdr-php-server", "PHP", "Language/runtime", "header:server", rf"php/{V}", "Medium"),
+    _r("hdr-os-debian", "Debian", "Operating system", "header:server", r"\((?:debian)\)|deb\d+u\d+", "Medium"),
+    _r("hdr-os-ubuntu", "Ubuntu", "Operating system", "header:server", r"\(ubuntu\)|ubuntu\d", "Medium"),
+    _r("hdr-os-ubuntu-php", "Ubuntu", "Operating system", "header:x-powered-by", r"ubuntu\d", "Medium"),
+    _r("hdr-os-debian-php", "Debian", "Operating system", "header:x-powered-by", r"deb\d+u\d+", "Medium"),
+    _r("hdr-os-rhel", "Red Hat Enterprise Linux", "Operating system", "header:server", r"\(red hat", "Medium"),
+    _r(
+        "hdr-os-windows",
+        "Windows Server",
+        "Operating system",
+        "header:server",
+        r"\(win(?:32|64)\)|microsoft-iis",
+        "Medium",
+    ),
     _r("html-react", "React", "Framework", "html", r"data-reactroot", "Low"),
     _r(
         "js-jquery",
@@ -80,9 +95,7 @@ RULES = [
         rf"/cookieconsent2?/(?:{V})?",
         "Medium",
     ),
-    _r(
-        "js-bootstrap", "Bootstrap", "JavaScript library", "script_url", rf"/bootstrap(?:/|[.-]){V}", "Medium"
-    ),
+    _r("js-bootstrap", "Bootstrap", "JavaScript library", "script_url", rf"/bootstrap(?:/|[.-]){V}", "Medium"),
     _r(
         "js-ga",
         "Google Analytics",
@@ -131,8 +144,6 @@ def fingerprint(page: PageSignals) -> list[Match]:
                 continue
             version = (hit.group(1) or "") if hit.groups() else ""
             status = "range" if version[:1] in "^~" and version else "exact" if version else "version_unknown"
-            match = Match(
-                rule.product, rule.category, version, status, rule.id, rule.confidence, hit.group()[:200]
-            )
+            match = Match(rule.product, rule.category, version, status, rule.id, rule.confidence, hit.group()[:200])
             found.setdefault((rule.id, version), match)
     return list(found.values())

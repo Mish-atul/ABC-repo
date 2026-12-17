@@ -7,7 +7,8 @@ from pathlib import Path
 
 # Configure an isolated database before any application module is imported.
 _TMP = Path(tempfile.mkdtemp(prefix="kavachsetu-tests-"))
-os.environ["KAV_DATABASE_URL"] = f"sqlite:///{(_TMP / 'test.db').as_posix()}"
+# Set KAV_TEST_DATABASE_URL to run the same suite on an empty PostgreSQL database.
+os.environ["KAV_DATABASE_URL"] = os.environ.get("KAV_TEST_DATABASE_URL") or f"sqlite:///{(_TMP / 'test.db').as_posix()}"
 os.environ["KAV_LOG_LEVEL"] = "ERROR"
 os.environ["KAV_LOGIN_MAX_FAILURES"] = "5"
 os.environ["KAV_REQUEST_TIMEOUT_SECONDS"] = "2"
@@ -41,6 +42,11 @@ def schema():
 @pytest.fixture(autouse=True)
 def clean(schema):
     yield
+    if engine.dialect.name == "postgresql":
+        with engine.begin() as conn:
+            tables = ", ".join(t.name for t in Base.metadata.sorted_tables)
+            conn.execute(text(f"TRUNCATE {tables} CASCADE"))
+        return
     with engine.begin() as conn:
         conn.execute(text("PRAGMA foreign_keys=OFF"))
         # The append-only triggers are real; tests lift them only to reset state.

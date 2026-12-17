@@ -56,9 +56,7 @@ def record_snapshot(db: Session, job: ScanJob, state: dict[str, Any], *, partial
         limit = get_settings().absent_scans_before_retired
         for asset in db.scalars(select(Asset).where(Asset.id.in_(gone))):
             asset.missed_scans += 1
-            asset.lifecycle_status = (
-                "retired_candidate" if asset.missed_scans >= limit else "not_seen_in_latest_scan"
-            )
+            asset.lifecycle_status = "retired_candidate" if asset.missed_scans >= limit else "not_seen_in_latest_scan"
         # Carry absent assets forward so repeated absence keeps counting.
         state["asset_ids"] = known | state["asset_ids"]
     snapshot = ScanSnapshot(

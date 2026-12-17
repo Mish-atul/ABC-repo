@@ -7,9 +7,19 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from ..config import get_settings
 from ..db import utcnow
+from ..intel.correlate import EXPECTED_HEADERS
 from ..models import Asset, Evidence, ScanJob, Scope
-from ..normalise import InvalidTarget, parameter_names, parse_url, path_template, redact_url
+from ..normalise import (
+    InvalidTarget,
+    host_matches,
+    parameter_names,
+    parse_ip,
+    parse_url,
+    path_template,
+    redact_url,
+)
 from ..scope_guard import PROFILES
 from ..store import (
     digest,
@@ -71,6 +81,11 @@ class Scanner:
         }
 
     def run(self) -> None:
+        server = get_settings().dns_server
+        if server and "dns_lookup" in self.scope.allowed_categories:
+            for entry in self.scope.hosts:
+                if not parse_ip(entry["host"]):
+                    self._dns(entry["host"], server)
         for root in scope_roots(self.scope):
             self._scan_site(root)
 
@@ -194,10 +209,50 @@ class Scanner:
                 live=False,
                 ownership_status="third_party_candidate",
             )
-            upsert_relationship(
-                self.db, site, target, evidence, kind=kind, basis="observed", confidence="Medium"
-            )
+            upsert_relationship(self.db, site, target, evidence, kind=kind, basis="observed", confidence="Medium")
             self.state["relationships"][f"{site.canonical_identifier} {kind} {host}"] = {"basis": "observed"}
+
+    def _dns(self, name: str, server: str) -> None:
+        result = self.client.lookup(name, server)
+        if result is None:
+            return
+        lines = [f"Status: {result.status}", *(f"CNAME {c}" for c in result.cname)]
+        lines += [f"{kind} {value}" for kind, values in result.records.items() for value in values]
+        evidence = save_evidence(
+            self.db,
+            organisation_id=self.job.organisation_id,
+            scan_job_id=self.job.id,
+            evidence_type="dns_response",
+            source_name="scan:dns_response",
+            source_reference=f"dns:{name}",
+            collector="kavachsetu-scanner/0.1",
+            source_class=self.source_class,
+            content="\n".join(lines),
+            at=utcnow(),
+        )
+        attributes: dict[str, Any] = {k.lower(): sorted(v) for k, v in result.records.items()}
+        if result.cname:
+            # A resolver failure says nothing about the target, so it is not called dangling.
+            answered = result.status in ("NOERROR", "NXDOMAIN")
+            attributes |= {"cname": result.cname[-1], "cname_resolves": result.resolves if answered else None}
+        attributes["dns_status"] = result.status
+        kind = "domain" if name.count(".") <= 1 else "subdomain"
+        asset = self._asset(
+            kind, name, evidence, attributes, ownership_status="attributed", ownership_confidence="High"
+        )
+        targets = [(c, "alias_of") for c in result.cname]
+        targets += [(v, "mail_handled_by") for v in result.records.get("MX", [])]
+        targets += [(v, "dns_served_by") for v in result.records.get("NS", [])]
+        for host, relation in targets:
+            if host == name or any(host_matches(host, h["host"], True) for h in self.scope.hosts):
+                continue
+            other = self._asset(
+                "external_host", host, evidence, {}, live=False, ownership_status="third_party_candidate"
+            )
+            upsert_relationship(self.db, asset, other, evidence, kind=relation, basis="observed", confidence="High")
+            self.state["relationships"][f"{name} {relation} {host}"] = {"basis": "observed"}
+        self.db.commit()
+        self.client.event("progress", f"DNS {name}: {result.status}, {sum(map(len, result.records.values()))} records")
 
     # --- pipeline ----------------------------------------------------------------------------
 
@@ -218,6 +273,8 @@ class Scanner:
                 "title": page.title,
                 "content_type": response.headers.get("content-type", ""),
                 "server": response.headers.get("server", ""),
+                "missing_security_headers": self._missing_headers(response),
+                "scripts_without_integrity": self._loose_scripts(response, page),
             },
             ownership_status="attributed",
             ownership_confidence="High",
@@ -230,9 +287,7 @@ class Scanner:
             ownership_status="attributed",
             ownership_confidence="High",
         )
-        upsert_relationship(
-            self.db, site, address, evidence, kind="hosted_on", basis="observed", confidence="High"
-        )
+        upsert_relationship(self.db, site, address, evidence, kind="hosted_on", basis="observed", confidence="High")
         if site.environment_basis != "analyst":
             label = classify_environment(response.url.host, page.title, page.text)
             site.environment, site.environment_confidence = label["environment"], label["confidence"]
@@ -253,15 +308,32 @@ class Scanner:
         mark_conflicts(self.db, site.id, self.started)
         self.db.commit()
 
+    @staticmethod
+    def _missing_headers(response: Response) -> list[str]:
+        expected = [h for h in EXPECTED_HEADERS if h not in response.headers]
+        # HSTS has no meaning on plain HTTP, so its absence there is not an observation.
+        return [h for h in expected if h != "strict-transport-security" or response.url.scheme == "https"]
+
+    @staticmethod
+    def _loose_scripts(response: Response, page: parsers.Page) -> list[str]:
+        hosts = set()
+        for source in page.unprotected_scripts:
+            url = parsers.resolve(response.url.url, source)
+            try:
+                host = parse_url(url).host if url else response.url.host
+            except InvalidTarget:
+                continue
+            if host != response.url.host:
+                hosts.add(host)
+        return sorted(hosts)
+
     def _robots(self, origin: str) -> list[str]:
         response = self.client.fetch(origin + "/robots.txt", "http_metadata")
         if response is None or response.status != 200 or "html" in response.headers.get("content-type", ""):
             return []
         self._evidence("robots_txt", response, response.text[:2000])
         rules = [
-            line.split(":", 1)[1].strip()
-            for line in response.text.splitlines()
-            if line.lower().startswith("disallow:")
+            line.split(":", 1)[1].strip() for line in response.text.splitlines() if line.lower().startswith("disallow:")
         ]
         return [r for r in rules if r.startswith("/")]
 

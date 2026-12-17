@@ -5,7 +5,7 @@ from datetime import timedelta
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select, text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DBAPIError
 
 from app import worker
 from app.db import utcnow
@@ -343,7 +343,7 @@ def test_exports_follow_filters_and_are_audited(scanned, world, db):
 
 def test_audit_is_append_only(scanned, db):
     for statement in ("UPDATE audit_events SET actor='x'", "DELETE FROM audit_events"):
-        with pytest.raises(IntegrityError, match="append-only"):
+        with pytest.raises(DBAPIError, match="append-only"):
             db.execute(text(statement))
         db.rollback()
 
@@ -463,7 +463,7 @@ def test_errors_headers_and_health(login, db):
         assert "KAV_" not in page and "fastapi==" not in page
 
     states = {s["name"]: s["state"] for s in admin.get("/system-health").json()["services"]}
-    assert states["Scan worker"] == "unavailable" and states["Local AI model"] == "not_built"
+    assert states["Scan worker"] == "unavailable" and states["Local AI model"] == "disabled"
     worker.beat(db, "idle")
     states = {s["name"]: s["state"] for s in admin.get("/system-health").json()["services"]}
     assert states["Scan worker"] == "healthy"

@@ -14,6 +14,7 @@ from ..db import utcnow
 from ..models import ControlFlag, ScanEvent, ScanJob, Scope
 from ..normalise import ParsedUrl, redact_url
 from ..scope_guard import Resolver, check_request, check_scope_state, system_resolver
+from .dns_adapter import TYPES, DnsResult, check_name, lookup
 
 USER_AGENT = "KavachSetu-Discovery/0.1 (defensive inventory)"
 MAX_REDIRECTS = 5
@@ -133,6 +134,23 @@ class GuardedClient:
         self._consecutive[kind] = self._consecutive[kind] + 1 if bad else 0
         if self._consecutive[kind] >= limit:
             raise JobStopped(f"CIRCUIT_{kind.upper()}", reason)
+
+    def lookup(self, name: str, server: str) -> DnsResult | None:
+        """DNS questions spend the same budget and obey the same controls as HTTP requests."""
+        result = DnsResult(name)
+        for record_type in TYPES:
+            self.checkpoint()
+            decision = check_name(self.scope, name)
+            if not decision.allowed:
+                self.job.blocked_count += 1
+                self.event("blocked", f"{decision.code}: DNS {name} - {decision.reason}")
+                return None
+            self._spend_budget()
+            self._pace()
+            lookup(name, record_type, server, result)
+            if result.status != "NOERROR":
+                break
+        return result
 
     def fetch(self, url: str, category: str, method: str = "GET") -> Response | None:
         """None means this one URL was refused or unreachable; JobStopped means the job is over."""

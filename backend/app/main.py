@@ -11,7 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 
 from . import __version__, logs
-from .api import inventory, operations
+from .api import intelligence, inventory, operations
 from .api.deps import ApiError
 from .config import ROOT, get_settings
 from .models import new_id
@@ -30,9 +30,7 @@ SECURITY_HEADERS = {
 }
 
 logs.configure(get_settings().log_level)
-app = FastAPI(
-    title="KavachSetu", version=__version__, docs_url=None, redoc_url=None, openapi_url="/api/openapi.json"
-)
+app = FastAPI(title="KavachSetu", version=__version__, docs_url=None, redoc_url=None, openapi_url="/api/openapi.json")
 
 
 def error(request: Request, status: int, code: str, message: str) -> JSONResponse:
@@ -78,9 +76,7 @@ async def api_error(request: Request, exc: ApiError) -> JSONResponse:
 @app.exception_handler(RequestValidationError)
 async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
     # Field names and rules only; submitted values are never echoed back.
-    parts = [
-        f"{'.'.join(str(p) for p in e['loc'] if p != 'body') or 'body'}: {e['msg']}" for e in exc.errors()[:5]
-    ]
+    parts = [f"{'.'.join(str(p) for p in e['loc'] if p != 'body') or 'body'}: {e['msg']}" for e in exc.errors()[:5]]
     return error(request, 422, "VALIDATION_FAILED", "; ".join(parts))
 
 
@@ -97,6 +93,7 @@ async def database_error(request: Request, exc: SQLAlchemyError) -> JSONResponse
 
 app.include_router(operations.router)
 app.include_router(inventory.router)
+app.include_router(intelligence.router)
 
 
 @app.get("/{path:path}", include_in_schema=False)

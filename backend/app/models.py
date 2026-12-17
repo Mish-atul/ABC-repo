@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import JSON, Boolean, ForeignKey, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy import JSON, Boolean, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from .db import UTCDateTime, utcnow
@@ -164,6 +164,8 @@ class Evidence(Row):
     content_hash: Mapped[str] = mapped_column(String(64))
     redactions: Mapped[int] = mapped_column(Integer, default=0)
     truncated: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Retention removes the content but keeps the record and its original hash.
+    expired_at: Mapped[datetime | None]
 
 
 class Asset(Row):
@@ -286,3 +288,279 @@ class ServiceHeartbeat(Base):
     name: Mapped[str] = mapped_column(String(50), primary_key=True)
     at: Mapped[datetime]
     detail: Mapped[dict[str, Any]] = mapped_column(default=dict)
+
+
+# --- security intelligence -------------------------------------------------------------------
+
+
+class FeedState(Base):
+    """Publication time, retrieval time and failures are separate facts and stay separate."""
+
+    __tablename__ = "feed_states"
+    name: Mapped[str] = mapped_column(String(40), primary_key=True)
+    source: Mapped[str] = mapped_column(Text)
+    terms: Mapped[str] = mapped_column(Text, default="")
+    published_at: Mapped[datetime | None]
+    last_success_at: Mapped[datetime | None]
+    last_attempt_at: Mapped[datetime]
+    status: Mapped[str] = mapped_column(String(20))  # ok | failed
+    record_count: Mapped[int] = mapped_column(Integer, default=0)
+    rejected_count: Mapped[int] = mapped_column(Integer, default=0)
+    error: Mapped[str] = mapped_column(Text, default="")
+
+
+class Vulnerability(Base):
+    __tablename__ = "vulnerabilities"
+    cve_id: Mapped[str] = mapped_column(String(30), primary_key=True)
+    description: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(40), default="")
+    disputed: Mapped[bool] = mapped_column(Boolean, default=False)
+    published_at: Mapped[datetime | None]
+    modified_at: Mapped[datetime | None]
+    cvss_version: Mapped[str] = mapped_column(String(10), default="")
+    cvss_score: Mapped[float | None] = mapped_column(Float)
+    cvss_vector: Mapped[str] = mapped_column(String(200), default="")
+    # [[{vendor, product, version, start, start_incl, end, end_incl, vulnerable}]]: OR of AND groups.
+    configurations: Mapped[list[Any]] = mapped_column(default=list)
+    references: Mapped[list[Any]] = mapped_column(default=list)
+    epss: Mapped[float | None] = mapped_column(Float)
+    epss_percentile: Mapped[float | None] = mapped_column(Float)
+    epss_date: Mapped[str] = mapped_column(String(10), default="")
+    kev: Mapped[bool] = mapped_column(Boolean, default=False)
+    kev_added: Mapped[str] = mapped_column(String(10), default="")
+    kev_due: Mapped[str] = mapped_column(String(10), default="")
+    kev_action: Mapped[str] = mapped_column(Text, default="")
+    updated_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)
+
+
+class VulnerableProduct(Base):
+    """Index from product to CVE so matching never scans every configuration."""
+
+    __tablename__ = "vulnerable_products"
+    vendor: Mapped[str] = mapped_column(String(100), primary_key=True)
+    product: Mapped[str] = mapped_column(String(150), primary_key=True)
+    cve_id: Mapped[str] = mapped_column(ForeignKey("vulnerabilities.cve_id"), primary_key=True)
+
+
+class DistroFix(Base):
+    __tablename__ = "distro_fixes"
+    distro: Mapped[str] = mapped_column(String(30), primary_key=True)
+    release: Mapped[str] = mapped_column(String(40), primary_key=True)
+    package: Mapped[str] = mapped_column(String(120), primary_key=True)
+    cve_id: Mapped[str] = mapped_column(String(30), primary_key=True)
+    status: Mapped[str] = mapped_column(String(30))
+    fixed_version: Mapped[str] = mapped_column(String(100), default="")
+
+
+class Finding(Row):
+    __tablename__ = "findings"
+    __table_args__ = (UniqueConstraint("asset_id", "key", "product"),)
+    organisation_id: Mapped[str] = org_fk()
+    asset_id: Mapped[str] = mapped_column(ForeignKey("assets.id"), index=True)
+    finding_type: Mapped[str] = mapped_column(String(30))  # vulnerability | configuration
+    key: Mapped[str] = mapped_column(String(80), index=True)
+    product: Mapped[str] = mapped_column(String(200), default="")
+    detected_version: Mapped[str] = mapped_column(String(100), default="")
+    title: Mapped[str] = mapped_column(Text)
+    severity: Mapped[str] = mapped_column(String(20))
+    applicability: Mapped[str] = mapped_column(String(40))
+    confidence: Mapped[str] = mapped_column(String(20))
+    exploitability: Mapped[str] = mapped_column(String(40), default="not_tested")
+    # {judge, skeptic, validator, supporting, contradicting, missing}
+    assessment: Mapped[dict[str, Any]] = mapped_column(default=dict)
+    assessment_hash: Mapped[str] = mapped_column(String(64), default="")
+    current: Mapped[bool] = mapped_column(Boolean, default=True)
+    risk_score: Mapped[float | None] = mapped_column(Float)
+    risk_band: Mapped[str] = mapped_column(String(20), default="Not scored")
+    risk_detail: Mapped[dict[str, Any]] = mapped_column(default=dict)
+    risk_override: Mapped[str] = mapped_column(String(20), default="")
+    validation_priority: Mapped[bool] = mapped_column(Boolean, default=False)
+    review_status: Mapped[str] = mapped_column(String(30), default="new")
+    false_positive_reason: Mapped[str] = mapped_column(Text, default="")
+    assignee: Mapped[str] = mapped_column(String(100), default="")
+    due_date: Mapped[str] = mapped_column(String(10), default="")
+    ticket: Mapped[str] = mapped_column(String(200), default="")
+    recommendation: Mapped[str] = mapped_column(Text, default="")
+    first_seen_at: Mapped[datetime]
+    last_seen_at: Mapped[datetime]
+    evidence_id: Mapped[str] = mapped_column(ForeignKey("evidence.id"))
+
+
+class FindingEvent(Row):
+    __tablename__ = "finding_events"
+    finding_id: Mapped[str] = mapped_column(ForeignKey("findings.id"), index=True)
+    actor: Mapped[str] = mapped_column(String(100))
+    kind: Mapped[str] = mapped_column(String(40))
+    before: Mapped[str] = mapped_column(Text, default="")
+    after: Mapped[str] = mapped_column(Text, default="")
+    comment: Mapped[str] = mapped_column(Text, default="")
+
+
+class Remark(Row):
+    """A drafted explanation. It is never a decision, and it is unusable until an analyst approves it."""
+
+    __tablename__ = "remarks"
+    finding_id: Mapped[str] = mapped_column(ForeignKey("findings.id"), index=True)
+    source: Mapped[str] = mapped_column(String(20))  # model | template
+    model: Mapped[str] = mapped_column(String(100), default="")
+    prompt_version: Mapped[str] = mapped_column(String(20), default="")
+    fallback_reason: Mapped[str] = mapped_column(Text, default="")
+    content: Mapped[dict[str, Any]]
+    status: Mapped[str] = mapped_column(String(20), default="draft")  # draft | approved | rejected
+    reviewer: Mapped[str] = mapped_column(String(100), default="")
+
+
+class ThirdParty(Row):
+    __tablename__ = "third_parties"
+    __table_args__ = (UniqueConstraint("organisation_id", "name"),)
+    organisation_id: Mapped[str] = org_fk()
+    name: Mapped[str] = mapped_column(String(200))
+    category: Mapped[str] = mapped_column(String(50))
+    identity: Mapped[str] = mapped_column(String(20), default="inferred")  # inferred | confirmed | rejected
+    confidence: Mapped[str] = mapped_column(String(20))
+    first_seen_at: Mapped[datetime]
+    last_seen_at: Mapped[datetime]
+
+
+class Dependency(Row):
+    __tablename__ = "dependencies"
+    __table_args__ = (UniqueConstraint("source_asset_id", "via_asset_id", "kind"),)
+    organisation_id: Mapped[str] = org_fk()
+    source_asset_id: Mapped[str] = mapped_column(ForeignKey("assets.id"), index=True)
+    via_asset_id: Mapped[str] = mapped_column(ForeignKey("assets.id"), index=True)
+    third_party_id: Mapped[str] = mapped_column(ForeignKey("third_parties.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(50))
+    basis: Mapped[str] = mapped_column(String(20))
+    confidence: Mapped[str] = mapped_column(String(20))
+    evidence_id: Mapped[str] = mapped_column(ForeignKey("evidence.id"))
+    last_seen_at: Mapped[datetime]
+
+
+class ThreatIndicator(Row):
+    __tablename__ = "threat_indicators"
+    __table_args__ = (UniqueConstraint("organisation_id", "source_name", "indicator_type", "value"),)
+    organisation_id: Mapped[str] = org_fk()
+    indicator_type: Mapped[str] = mapped_column(String(20))  # domain | ip | url | certificate
+    value: Mapped[str] = mapped_column(String(1000))
+    category: Mapped[str] = mapped_column(String(40))
+    claim_status: Mapped[str] = mapped_column(String(30))
+    source_name: Mapped[str] = mapped_column(String(200))
+    source_reference: Mapped[str] = mapped_column(Text)
+    source_class: Mapped[str] = mapped_column(String(30))
+    handling: Mapped[str] = mapped_column(String(20), default="TLP:CLEAR")
+    confidence: Mapped[str] = mapped_column(String(20))
+    tags: Mapped[list[Any]] = mapped_column(default=list)
+    first_seen_at: Mapped[datetime]
+    last_seen_at: Mapped[datetime]
+    expires_at: Mapped[datetime]
+
+
+class IndicatorMatch(Row):
+    __tablename__ = "indicator_matches"
+    __table_args__ = (UniqueConstraint("indicator_id", "asset_id", "method"),)
+    organisation_id: Mapped[str] = org_fk()
+    indicator_id: Mapped[str] = mapped_column(ForeignKey("threat_indicators.id"), index=True)
+    asset_id: Mapped[str] = mapped_column(ForeignKey("assets.id"), index=True)
+    method: Mapped[str] = mapped_column(String(40))
+    explanation: Mapped[str] = mapped_column(Text)
+    confidence: Mapped[str] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(20), default="new")  # new | confirmed | dismissed
+    reviewer: Mapped[str] = mapped_column(String(100), default="")
+    reason: Mapped[str] = mapped_column(Text, default="")
+
+
+# --- decision support ------------------------------------------------------------------------
+
+
+class BusinessService(Row):
+    __tablename__ = "business_services"
+    __table_args__ = (UniqueConstraint("organisation_id", "name"),)
+    organisation_id: Mapped[str] = org_fk()
+    name: Mapped[str] = mapped_column(String(200))
+    criticality: Mapped[str] = mapped_column(String(20))
+    data_sensitivity: Mapped[str] = mapped_column(String(20))
+    availability: Mapped[str] = mapped_column(String(20))
+    owner: Mapped[str] = mapped_column(String(200), default="")
+    notes: Mapped[str] = mapped_column(Text, default="")
+
+
+class ServiceMapping(Row):
+    __tablename__ = "service_mappings"
+    __table_args__ = (UniqueConstraint("service_id", "asset_id"),)
+    service_id: Mapped[str] = mapped_column(ForeignKey("business_services.id"), index=True)
+    asset_id: Mapped[str] = mapped_column(ForeignKey("assets.id"), index=True)
+    reason: Mapped[str] = mapped_column(Text)
+    mapped_by: Mapped[str] = mapped_column(String(100))
+
+
+class GraphSnapshot(Row):
+    __tablename__ = "graph_snapshots"
+    organisation_id: Mapped[str] = org_fk()
+    content_hash: Mapped[str] = mapped_column(String(64), index=True)
+    graph: Mapped[dict[str, Any]]
+
+
+class Simulation(Row):
+    __tablename__ = "simulations"
+    organisation_id: Mapped[str] = org_fk()
+    name: Mapped[str] = mapped_column(String(200))
+    snapshot_id: Mapped[str] = mapped_column(ForeignKey("graph_snapshots.id"))
+    model_version: Mapped[str] = mapped_column(String(20))
+    actions: Mapped[list[Any]]
+    before: Mapped[dict[str, Any]]
+    after: Mapped[dict[str, Any]]
+    created_by: Mapped[str] = mapped_column(String(100))
+
+
+class Remediation(Row):
+    __tablename__ = "remediations"
+    organisation_id: Mapped[str] = org_fk()
+    simulation_id: Mapped[str | None] = mapped_column(ForeignKey("simulations.id"))
+    title: Mapped[str] = mapped_column(String(300))
+    action: Mapped[str] = mapped_column(Text)
+    owner: Mapped[str] = mapped_column(String(200), default="")
+    finding_ids: Mapped[list[Any]]
+    expected: Mapped[dict[str, Any]] = mapped_column(default=dict)
+    status: Mapped[str] = mapped_column(String(30), default="proposed")
+    history: Mapped[list[Any]] = mapped_column(default=list)
+    implemented_at: Mapped[datetime | None]
+
+
+class Schedule(Row):
+    __tablename__ = "schedules"
+    __table_args__ = (UniqueConstraint("scope_id", "profile"),)
+    organisation_id: Mapped[str] = org_fk()
+    scope_id: Mapped[str] = mapped_column(ForeignKey("scopes.id"))
+    profile: Mapped[str] = mapped_column(String(40))
+    interval_hours: Mapped[int] = mapped_column(Integer, default=48)
+    jitter_minutes: Mapped[int] = mapped_column(Integer, default=30)
+    quiet_start: Mapped[str] = mapped_column(String(5), default="")
+    quiet_end: Mapped[str] = mapped_column(String(5), default="")
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    next_run_at: Mapped[datetime] = mapped_column(index=True)
+    last_run_at: Mapped[datetime | None]
+    last_job_id: Mapped[str | None] = mapped_column(String(32))
+    last_outcome: Mapped[str] = mapped_column(Text, default="")
+    failures: Mapped[int] = mapped_column(Integer, default=0)
+    hold_reason: Mapped[str] = mapped_column(Text, default="")
+    created_by: Mapped[str] = mapped_column(String(100))
+
+
+class Notification(Row):
+    __tablename__ = "notifications"
+    organisation_id: Mapped[str] = org_fk()
+    kind: Mapped[str] = mapped_column(String(40))
+    message: Mapped[str] = mapped_column(Text)
+    link: Mapped[str] = mapped_column(String(300), default="")
+    acknowledged_by: Mapped[str] = mapped_column(String(100), default="")
+
+
+class SavedView(Row):
+    __tablename__ = "saved_views"
+    __table_args__ = (UniqueConstraint("user_id", "organisation_id", "resource", "name"),)
+    organisation_id: Mapped[str] = org_fk()
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    resource: Mapped[str] = mapped_column(String(40))
+    name: Mapped[str] = mapped_column(String(100))
+    query: Mapped[str] = mapped_column(Text)
+    hidden_columns: Mapped[list[Any]] = mapped_column(default=list)

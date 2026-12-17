@@ -33,6 +33,15 @@ class Settings(BaseSettings):
     max_evidence_chars: int = Field(8000, ge=256)
     absent_scans_before_retired: int = Field(3, ge=2)
     max_pause_seconds: int = Field(1800, ge=1)
+    # "address:port" of an approved resolver. Empty disables DNS observations.
+    dns_server: str = Field("", pattern=r"^(|[\d.]+:\d{1,5})$")
+    evidence_retention_days: int = Field(180, ge=1)
+
+    # Local inference only: a loopback address is enforced here, not just documented.
+    model_provider: Literal["none", "ollama"] = "none"
+    model_name: str = "qwen2.5:1.5b"
+    model_base_url: str = Field("http://127.0.0.1:11434", pattern=r"^http://(127\.0\.0\.1|localhost|ollama):\d+$")
+    model_timeout_seconds: float = Field(60, gt=0, le=300)
 
     def resolved_database_url(self) -> str:
         prefix = "sqlite:///./"

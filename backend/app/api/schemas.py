@@ -40,6 +40,12 @@ class PasswordIn(BaseModel):
     password: str = Field(min_length=1, max_length=200)
 
 
+def clock(value: str) -> str:
+    if value and not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", value):
+        raise ValueError("use 24-hour HH:MM in UTC")
+    return value
+
+
 class ScopeHost(Strict):
     host: str = Field(max_length=253)
     include_subdomains: bool = False
@@ -112,12 +118,7 @@ class ScopeIn(Strict):
             raise ValueError(f"unknown categories: {', '.join(sorted(unknown))}")
         return values
 
-    @field_validator("window_start", "window_end")
-    @classmethod
-    def _clock(cls, value: str) -> str:
-        if value and not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", value):
-            raise ValueError("use 24-hour HH:MM in UTC")
-        return value
+    _clock = field_validator("window_start", "window_end")(clock)
 
     @model_validator(mode="after")
     def _consistent(self) -> "ScopeIn":
@@ -128,8 +129,7 @@ class ScopeIn(Strict):
                     raise ValueError("lab hosts must be loopback or private addresses")
             elif "." in entry.host and not entry.host.endswith(LAB_SUFFIXES):
                 raise ValueError(
-                    "lab hosts must be an IP address, a single-label name, "
-                    "or end in .localhost, .test or .internal"
+                    "lab hosts must be an IP address, a single-label name, or end in .localhost, .test or .internal"
                 )
         if self.expires_at <= self.starts_at:
             raise ValueError("expiry must be after the start")
@@ -157,12 +157,9 @@ class ReviewIn(ReasonIn):
     """Exactly one decision per request keeps the audit trail readable."""
 
     ownership_status: (
-        Literal["candidate", "attributed", "disputed", "rejected", "out_of_scope", "third_party_candidate"]
-        | None
+        Literal["candidate", "attributed", "disputed", "rejected", "out_of_scope", "third_party_candidate"] | None
     ) = None
-    environment: Literal["Production", "UAT", "QA", "Development", "Testing", "Sandbox", "Unknown"] | None = (
-        None
-    )
+    environment: Literal["Production", "UAT", "QA", "Development", "Testing", "Sandbox", "Unknown"] | None = None
     criticality: Literal["Not set", "Low", "Medium", "High", "Critical"] | None = None
     duplicate_of: str | None = Field(None, max_length=32)
 
@@ -376,6 +373,7 @@ class EvidenceOut(Out):
 
 class EvidenceDetailOut(EvidenceOut):
     content: str
+    expired_at: datetime | None
     hash_verified: bool
 
 

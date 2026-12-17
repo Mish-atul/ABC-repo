@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "note": "Weights are project assumptions, not an industry standard. A security owner should review them.",
+  "weights": {
+    "severity": 30,
+    "exploitation": 25,
+    "asset_criticality": 20,
+    "exposure": 15,
+    "dependency": 10
+  },
+  "criticality_values": {"Critical": 1.0, "High": 0.75, "Medium": 0.5, "Low": 0.25},
+  "unset_criticality": 0.5,
+  "dependency_full_at": 5,
+  "bands": [["Critical", 80], ["High", 60], ["Medium", 35], ["Low", 15], ["Informational", 0]]
+}

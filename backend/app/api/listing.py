@@ -31,9 +31,7 @@ def matches(q: str, *columns: Any) -> ColumnElement[bool]:
     return or_(*(c.ilike(f"%{escaped}%", escape="\\") for c in columns))
 
 
-def ordered(
-    stmt: Select[Any], sort: str, allowed: Mapping[str, Any], default: str, tiebreak: Any
-) -> Select[Any]:
+def ordered(stmt: Select[Any], sort: str, allowed: Mapping[str, Any], default: str, tiebreak: Any) -> Select[Any]:
     sort = sort or default
     column = allowed.get(sort.lstrip("-"))
     if column is None:

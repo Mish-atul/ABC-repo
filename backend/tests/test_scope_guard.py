@@ -123,9 +123,7 @@ def test_future_authorised_scope_rules(monkeypatch):
     for private in ("127.0.0.1", "10.1.1.1", "192.168.0.1", "::1", "169.254.1.1"):
         assert code(url, scope, answers=[private]) == "SPECIAL_ADDRESS"
     assert code(url, scope, answers=["169.254.169.254"]) == "METADATA_ADDRESS"
-    assert (
-        code(url, scope, answers=["93.184.216.34"], category="endpoint_verification") == "LAB_ONLY_CATEGORY"
-    )
+    assert code(url, scope, answers=["93.184.216.34"], category="endpoint_verification") == "LAB_ONLY_CATEGORY"
     assert sg.check_profile(scope, "LAB_ACTIVE_TEST").code == "LAB_ONLY_PROFILE"
 
 

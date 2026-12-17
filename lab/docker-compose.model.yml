@@ -1,0 +1,17 @@
+# Optional local model. Loopback only. Everything else works without it.
+name: kavachsetu-model
+services:
+  ollama:
+    image: ollama/ollama:latest@sha256:fd07cd63f1f4bd2243d7d85d1b1b0ab89404ce29f21ad87128bf5e75426c93d8
+    container_name: kavachsetu-ollama
+    ports: ["127.0.0.1:11434:11434"]
+    environment:
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_KEEP_ALIVE: "2m"
+      OLLAMA_CONTEXT_LENGTH: "4096"
+    volumes: ["models:/root/.ollama"]
+    mem_limit: 3g
+    restart: "no"
+volumes:
+  models:

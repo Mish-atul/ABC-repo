@@ -8,11 +8,19 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from .. import jobs
 from ..config import get_settings
 from ..db import get_db, utcnow
 from ..discovery.client import emergency_stop_engaged, requests_last_day
-from ..discovery.scanner import scope_roots
-from ..importers import ImportRejected, import_certificates, import_openapi, import_seed
+from ..importers import (
+    ImportRejected,
+    import_certificates,
+    import_indicators,
+    import_networks,
+    import_openapi,
+    import_seed,
+)
+from ..intel.refresh import refresh
 from ..models import (
     Asset,
     ControlFlag,
@@ -25,7 +33,7 @@ from ..models import (
     User,
     new_id,
 )
-from ..scope_guard import PROFILES, check_profile, check_request, check_scope_state
+from ..scope_guard import check_scope_state
 from ..store import audit
 from . import schemas as s
 from .deps import (
@@ -45,7 +53,6 @@ from .deps import (
 from .listing import Paging, paginate
 
 router = APIRouter(prefix="/api/v1")
-ACTIVE_STATES = ("queued", "running", "paused")
 # A block, instability or exhausted approval needs an operator decision, not a retry button.
 RETRYABLE = ("WORKER_LOST", "INTERNAL_ERROR", "NO_RESPONSE", "OPERATOR_STOP")
 
@@ -64,9 +71,7 @@ def _session_out(user: User, session: Any) -> s.SessionOut:
 
 
 @router.post("/auth/login")
-def login(
-    body: s.LoginIn, request: Request, response: Response, db: Session = Depends(get_db)
-) -> s.SessionOut:
+def login(body: s.LoginIn, request: Request, response: Response, db: Session = Depends(get_db)) -> s.SessionOut:
     address = request.client.host if request.client else "unknown"
     keys = [f"user:{body.username.lower()}", f"ip:{address}"]
     check_throttle(db, keys)
@@ -166,9 +171,7 @@ def _scope_out(ctx: Context, scope: Scope) -> s.ScopeOut:
 @router.get("/organisations/{org_id}/scopes")
 def list_scopes(org_id: str, ctx: Context = Depends(context)) -> list[s.ScopeOut]:
     org = member_org(org_id, ctx)
-    rows = ctx.db.scalars(
-        select(Scope).where(Scope.organisation_id == org.id).order_by(Scope.created_at.desc())
-    )
+    rows = ctx.db.scalars(select(Scope).where(Scope.organisation_id == org.id).order_by(Scope.created_at.desc()))
     return [_scope_out(ctx, r) for r in rows]
 
 
@@ -241,9 +244,7 @@ def emergency_status(ctx: Context = Depends(context)) -> dict[str, bool]:
 
 
 @router.post("/controls/emergency-stop")
-def emergency_stop(
-    body: s.KillSwitchIn, ctx: Context = Depends(require("emergency.stop"))
-) -> dict[str, bool]:
+def emergency_stop(body: s.KillSwitchIn, ctx: Context = Depends(require("emergency.stop"))) -> dict[str, bool]:
     if not body.enabled and not ctx.can("emergency.release"):
         raise ApiError(403, "FORBIDDEN", "Only a platform administrator can release the emergency stop")
     ctx.db.merge(ControlFlag(name="emergency_stop", enabled=body.enabled, updated_at=utcnow()))
@@ -269,132 +270,32 @@ def emergency_stop(
 # --- scans -----------------------------------------------------------------------------------
 
 
-def _plan(ctx: Context, scope: Scope, profile: str) -> dict[str, Any]:
-    """The exact targets and the guard's verdict. Preview and creation share this function."""
-    now = utcnow()
-    verdict = check_scope_state(scope, now, emergency_stop_engaged(ctx.db))
-    if verdict.allowed:
-        verdict = check_profile(scope, profile)
-    targets = []
-    if verdict.allowed:
-        for url in scope_roots(scope):
-            result = check_request(scope, url, method="GET", category="http_metadata", now=now)
-            targets.append(
-                {"url": url, "allowed": result.allowed, "code": result.code, "reason": result.reason}
-                | {"address": result.pinned_ip}
-            )
-        refused = next((t for t in targets if not t["allowed"]), None)
-        if refused:
-            return {
-                "allowed": False, "code": refused["code"], "reason": refused["reason"], "targets": targets,
-                "profile": profile, "categories": [],
-            }  # fmt: skip
-    return {
-        "allowed": verdict.allowed,
-        "code": verdict.code,
-        "reason": verdict.reason,
-        "targets": targets,
-        "profile": profile,
-        "categories": list(PROFILES.get(profile, ())),
-    }
-
-
-def _limits(scope: Scope) -> dict[str, Any]:
-    return {
-        "max_requests_per_job": scope.max_requests_per_job,
-        "max_requests_per_day": scope.max_requests_per_day,
-        "max_concurrency": scope.max_concurrency,
-        "min_delay_ms": scope.min_delay_ms,
-        "max_depth": scope.max_depth,
-        "timeout_seconds": get_settings().request_timeout_seconds,
-        "stop_conditions": [
-            "first 403 or 429 response",
-            "5 consecutive server errors",
-            "3 consecutive connection failures",
-            f"3 consecutive responses slower than {get_settings().latency_stop_seconds:g} s",
-            "approval expiry, kill switch or emergency stop",
-        ],
-    }
-
-
 def _job_out(job: ScanJob) -> s.JobOut:
     out = s.JobOut.model_validate(job)
-    out.retryable = job.status in ("failed", "interrupted", "cancelled") and job.stop_reason.startswith(
-        RETRYABLE
-    )
+    out.retryable = job.status in ("failed", "interrupted", "cancelled") and job.stop_reason.startswith(RETRYABLE)
     return out
 
 
 @router.post("/organisations/{org_id}/scans/preview")
-def preview_scan(
-    org_id: str, body: s.ScanIn, ctx: Context = Depends(require("scan.control"))
-) -> dict[str, Any]:
+def preview_scan(org_id: str, body: s.ScanIn, ctx: Context = Depends(require("scan.control"))) -> dict[str, Any]:
     org = member_org(org_id, ctx)
     scope = _scope(ctx, org, body.scope_id)
-    return _plan(ctx, scope, body.profile) | {
+    return jobs.plan(ctx.db, scope, body.profile) | {
         "scope_name": scope.name,
         "authorisation_reference": scope.authorisation_reference,
         "expires_at": scope.expires_at,
-        "limits": _limits(scope),
+        "limits": jobs.limits(scope),
     }
 
 
-def _queue(
-    ctx: Context, org: Organisation, scope: Scope, profile: str, key: str | None, retry_of: str | None
-):
-    plan = _plan(ctx, scope, profile)
-    if not plan["allowed"]:
-        ctx.audit(
-            "scan.denied",
-            "scope",
-            scope.id,
-            f"{profile[:40]} refused: {plan['code']}",
-            organisation_id=org.id,
-            outcome="denied",
-            reason=plan["reason"],
+def _queue(ctx: Context, scope: Scope, profile: str, key: str | None, retry_of: str | None) -> ScanJob:
+    try:
+        return jobs.queue(
+            ctx.db, scope, profile, ctx.user.username, key=key, retry_of=retry_of, correlation_id=ctx.correlation_id
         )
-        ctx.db.commit()
-        raise ApiError(403, plan["code"], plan["reason"])
-    busy = ctx.db.scalar(
-        select(ScanJob.id).where(ScanJob.scope_id == scope.id, ScanJob.status.in_(ACTIVE_STATES))
-    )
-    if busy:
-        raise ApiError(409, "JOB_ALREADY_ACTIVE", "This scope already has a queued, running or paused job")
-    job = ScanJob(
-        id=new_id(),
-        organisation_id=org.id,
-        scope_id=scope.id,
-        profile=profile,
-        requested_by=ctx.user.username,
-        idempotency_key=key,
-        retry_of=retry_of,
-        synthetic_lab=scope.scope_type == "LAB",
-        scope_snapshot={
-            "name": scope.name,
-            "scope_type": scope.scope_type,
-            "targets": [t["url"] for t in plan["targets"]],
-            "addresses": [t["address"] for t in plan["targets"]],
-            "categories": plan["categories"],
-            "authorisation_reference": scope.authorisation_reference,
-            "authorising_contact": scope.authorising_contact,
-            "expires_at": scope.expires_at.isoformat(),
-            "decision": plan["code"],
-            "limits": _limits(scope),
-        },
-    )
-    ctx.db.add(job)
-    ctx.db.flush()
-    ctx.db.add(ScanEvent(scan_job_id=job.id, kind="queued", message=f"Queued by {ctx.user.username}"))
-    ctx.audit(
-        "scan.queued",
-        "scan_job",
-        job.id,
-        f"{profile} on {scope.name}",
-        organisation_id=org.id,
-        reason=f"Reference {scope.authorisation_reference}",
-    )
-    ctx.db.commit()
-    return job
+    except jobs.Refused as exc:
+        status = 409 if exc.code == "JOB_ALREADY_ACTIVE" else 403
+        raise ApiError(status, exc.code, exc.reason) from exc
 
 
 @router.post("/organisations/{org_id}/scans", status_code=201)
@@ -406,15 +307,13 @@ def start_scan(
     idempotency_key: str | None = Header(default=None, max_length=100),
 ) -> s.JobOut:
     org = member_org(org_id, ctx)
-    same_key = select(ScanJob).where(
-        ScanJob.organisation_id == org.id, ScanJob.idempotency_key == idempotency_key
-    )
+    same_key = select(ScanJob).where(ScanJob.organisation_id == org.id, ScanJob.idempotency_key == idempotency_key)
     if idempotency_key and (existing := ctx.db.scalar(same_key)):
         response.status_code = 200
         return _job_out(existing)
     scope = _scope(ctx, org, body.scope_id)
     try:
-        return _job_out(_queue(ctx, org, scope, body.profile, idempotency_key, None))
+        return _job_out(_queue(ctx, scope, body.profile, idempotency_key, None))
     except IntegrityError:
         ctx.db.rollback()
         raced = ctx.db.scalar(same_key)
@@ -452,9 +351,7 @@ def list_scans(
         "request_count": ScanJob.request_count,
     }
     rows, total = paginate(ctx.db, stmt, paging, sorts, "-created_at", ScanJob.id)
-    return s.Page(
-        items=[_job_out(r) for r in rows], total=total, page=paging.page, page_size=paging.page_size
-    )
+    return s.Page(items=[_job_out(r) for r in rows], total=total, page=paging.page, page_size=paging.page_size)
 
 
 @router.get("/organisations/{org_id}/scans/{job_id}")
@@ -474,17 +371,15 @@ def get_scan(org_id: str, job_id: str, ctx: Context = Depends(context)) -> s.Job
 
 
 @router.post("/organisations/{org_id}/scans/{job_id}/{action}")
-def control_scan(
-    org_id: str, job_id: str, action: str, ctx: Context = Depends(require("scan.control"))
-) -> s.JobOut:
+def control_scan(org_id: str, job_id: str, action: str, ctx: Context = Depends(require("scan.control"))) -> s.JobOut:
     org = member_org(org_id, ctx)
     job = _find_job(ctx, org, job_id)
     if action == "retry":
         if not _job_out(job).retryable:
             raise ApiError(409, "NOT_RETRYABLE", "This job ended for a reason that needs operator review")
         scope = _scope(ctx, org, job.scope_id or "")
-        return _job_out(_queue(ctx, org, scope, job.profile, None, job.id))
-    allowed = {"pause": ("running",), "resume": ("running", "paused"), "stop": ACTIVE_STATES}
+        return _job_out(_queue(ctx, scope, job.profile, None, job.id))
+    allowed = {"pause": ("running",), "resume": ("running", "paused"), "stop": jobs.ACTIVE_STATES}
     if action not in allowed:
         raise ApiError(404, "NOT_FOUND", "Unknown job action")
     if job.status not in allowed[action]:
@@ -493,11 +388,7 @@ def control_scan(
     if action == "stop" and job.status == "queued":
         job.status, job.finished_at = "cancelled", utcnow()
         job.stop_reason = "OPERATOR_STOP: Cancelled before it started"
-    ctx.db.add(
-        ScanEvent(
-            scan_job_id=job.id, kind=action, message=f"{action.title()} requested by {ctx.user.username}"
-        )
-    )
+    ctx.db.add(ScanEvent(scan_job_id=job.id, kind=action, message=f"{action.title()} requested by {ctx.user.username}"))
     ctx.audit(f"scan.{action}", "scan_job", job.id, f"{action} requested", organisation_id=org.id)
     ctx.db.commit()
     return _job_out(job)
@@ -525,6 +416,10 @@ async def passive_import(
             result = import_seed(ctx.db, org, text, ctx.user.username)
         elif kind == "certificates":
             result = import_certificates(ctx.db, org, text, ctx.user.username)
+        elif kind == "indicators":
+            result = import_indicators(ctx.db, org, text, ctx.user.username)
+        elif kind == "networks":
+            result = import_networks(ctx.db, org, text, ctx.user.username)
         elif kind == "openapi":
             asset = ctx.db.get(Asset, asset_id)
             if asset is None or asset.organisation_id != org.id:
@@ -546,5 +441,6 @@ async def passive_import(
         json.dumps({k: result[k] for k in ("dataset", "imported")}),
         organisation_id=org.id,
     )
+    refresh(ctx.db, org.id)
     ctx.db.commit()
     return result

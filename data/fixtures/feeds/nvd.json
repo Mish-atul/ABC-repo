@@ -1,0 +1,2565 @@
+{
+ "format": "NVD_CVE",
+ "version": "2.0",
+ "timestamp": "2026-12-17T08:52:32.093",
+ "totalResults": 12,
+ "vulnerabilities": [
+  {
+   "cve": {
+    "id": "CVE-2015-9251",
+    "sourceIdentifier": "cve@mitre.org",
+    "published": "2018-01-18T23:29:00.307",
+    "lastModified": "2026-06-17T00:36:08.337",
+    "vulnStatus": "Modified",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "jQuery before 3.0.0 is vulnerable to Cross-site Scripting (XSS) attacks when a cross-domain Ajax request is performed without the dataType option, causing text/javascript responses to be executed."
+     }
+    ],
+    "metrics": {
+     "cvssMetricV30": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.0",
+        "vectorString": "CVSS:3.0/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+        "baseScore": 6.1,
+        "baseSeverity": "MEDIUM",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "REQUIRED",
+        "scope": "CHANGED",
+        "confidentialityImpact": "LOW",
+        "integrityImpact": "LOW",
+        "availabilityImpact": "NONE"
+       },
+       "exploitabilityScore": 2.8,
+       "impactScore": 2.7
+      }
+     ],
+     "cvssMetricV2": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:N/AC:M/Au:N/C:N/I:P/A:N",
+        "baseScore": 4.3,
+        "accessVector": "NETWORK",
+        "accessComplexity": "MEDIUM",
+        "authentication": "NONE",
+        "confidentialityImpact": "NONE",
+        "integrityImpact": "PARTIAL",
+        "availabilityImpact": "NONE"
+       },
+       "baseSeverity": "MEDIUM",
+       "exploitabilityScore": 8.6,
+       "impactScore": 2.9,
+       "acInsufInfo": false,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": true
+      }
+     ]
+    },
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:jquery:jquery:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "3.0.0",
+          "matchCriteriaId": "9CD7C3A9-7A77-4553-9893-D16D9FDC84AB"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "http://lists.opensuse.org/opensuse-security-announce/2020-03/msg00041.html",
+      "source": "cve@mitre.org"
+     },
+     {
+      "url": "http://packetstormsecurity.com/files/152787/dotCMS-5.1.1-Vulnerable-Dependencies.html",
+      "source": "cve@mitre.org"
+     },
+     {
+      "url": "http://packetstormsecurity.com/files/153237/RetireJS-CORS-Issue-Script-Execution.html",
+      "source": "cve@mitre.org"
+     },
+     {
+      "url": "http://packetstormsecurity.com/files/156743/OctoberCMS-Insecure-Dependencies.html",
+      "source": "cve@mitre.org"
+     },
+     {
+      "url": "http://seclists.org/fulldisclosure/2019/May/10",
+      "source": "cve@mitre.org"
+     },
+     {
+      "url": "http://seclists.org/fulldisclosure/2019/May/11",
+      "source": "cve@mitre.org"
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2019-11043",
+    "sourceIdentifier": "security@php.net",
+    "published": "2019-10-28T15:15:13.863",
+    "lastModified": "2026-06-17T02:12:11.767",
+    "vulnStatus": "Analyzed",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "In PHP versions 7.1.x below 7.1.33, 7.2.x below 7.2.24 and 7.3.x below 7.3.11 in certain configurations of FPM setup it is possible to cause FPM module to write past allocated buffers into the space reserved for FCGI protocol data, thus opening the possibility of remote code execution."
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "security@php.net",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:C/C:H/I:H/A:N",
+        "baseScore": 8.7,
+        "baseSeverity": "HIGH",
+        "attackVector": "NETWORK",
+        "attackComplexity": "HIGH",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "scope": "CHANGED",
+        "confidentialityImpact": "HIGH",
+        "integrityImpact": "HIGH",
+        "availabilityImpact": "NONE"
+       },
+       "exploitabilityScore": 2.2,
+       "impactScore": 5.8
+      },
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "baseScore": 9.8,
+        "baseSeverity": "CRITICAL",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "HIGH",
+        "integrityImpact": "HIGH",
+        "availabilityImpact": "HIGH"
+       },
+       "exploitabilityScore": 3.9,
+       "impactScore": 5.9
+      }
+     ],
+     "cvssMetricV2": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:N/AC:L/Au:N/C:P/I:P/A:P",
+        "baseScore": 7.5,
+        "accessVector": "NETWORK",
+        "accessComplexity": "LOW",
+        "authentication": "NONE",
+        "confidentialityImpact": "PARTIAL",
+        "integrityImpact": "PARTIAL",
+        "availabilityImpact": "PARTIAL"
+       },
+       "baseSeverity": "HIGH",
+       "exploitabilityScore": 10.0,
+       "impactScore": 6.4,
+       "acInsufInfo": false,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": false
+      }
+     ],
+     "ssvcV203": [
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "ssvcData": {
+        "timestamp": "2025-02-07T13:08:21.298475Z",
+        "id": "CVE-2019-11043",
+        "options": [
+         {
+          "exploitation": "active"
+         },
+         {
+          "automatable": "no"
+         },
+         {
+          "technicalImpact": "total"
+         }
+        ],
+        "role": "CISA Coordinator",
+        "version": "2.0.3"
+       }
+      }
+     ]
+    },
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:php:php:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "7.1.0",
+          "versionEndExcluding": "7.1.33",
+          "matchCriteriaId": "D1C2F51F-19AA-4313-AE96-59F46F55D200"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:php:php:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "7.2.0",
+          "versionEndExcluding": "7.2.24",
+          "matchCriteriaId": "D6F43FF3-D1EB-473C-9B3A-96C21F63117D"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:php:php:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "7.3.0",
+          "versionEndExcluding": "7.3.11",
+          "matchCriteriaId": "86C83E2A-D2FD-4A12-BD6A-6D48EDFFACC4"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "http://lists.opensuse.org/opensuse-security-announce/2019-11/msg00011.html",
+      "source": "security@php.net",
+      "tags": [
+       "Mailing List",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "http://lists.opensuse.org/opensuse-security-announce/2019-11/msg00014.html",
+      "source": "security@php.net",
+      "tags": [
+       "Mailing List",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "http://packetstormsecurity.com/files/156642/PHP-FPM-7.x-Remote-Code-Execution.html",
+      "source": "security@php.net",
+      "tags": [
+       "Exploit",
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "http://seclists.org/fulldisclosure/2020/Jan/40",
+      "source": "security@php.net",
+      "tags": [
+       "Mailing List",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "https://access.redhat.com/errata/RHSA-2019:3286",
+      "source": "security@php.net",
+      "tags": [
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "https://access.redhat.com/errata/RHSA-2019:3287",
+      "source": "security@php.net",
+      "tags": [
+       "Third Party Advisory"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2019-11358",
+    "sourceIdentifier": "cve@mitre.org",
+    "published": "2019-04-20T00:29:00.247",
+    "lastModified": "2026-06-17T02:12:46.053",
+    "vulnStatus": "Modified",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "jQuery before 3.4.0, as used in Drupal, Backdrop CMS, and other products, mishandles jQuery.extend(true, {}, ...) because of Object.prototype pollution. If an unsanitized source object contained an enumerable __proto__ property, it could extend the native Object.prototype."
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+        "baseScore": 6.1,
+        "baseSeverity": "MEDIUM",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "REQUIRED",
+        "scope": "CHANGED",
+        "confidentialityImpact": "LOW",
+        "integrityImpact": "LOW",
+        "availabilityImpact": "NONE"
+       },
+       "exploitabilityScore": 2.8,
+       "impactScore": 2.7
+      }
+     ],
+     "cvssMetricV2": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:N/AC:M/Au:N/C:N/I:P/A:N",
+        "baseScore": 4.3,
+        "accessVector": "NETWORK",
+        "accessComplexity": "MEDIUM",
+        "authentication": "NONE",
+        "confidentialityImpact": "NONE",
+        "integrityImpact": "PARTIAL",
+        "availabilityImpact": "NONE"
+       },
+       "baseSeverity": "MEDIUM",
+       "exploitabilityScore": 8.6,
+       "impactScore": 2.9,
+       "acInsufInfo": false,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": true
+      }
+     ],
+     "ssvcV203": [
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "ssvcData": {
+        "timestamp": "2024-02-20T15:03:16.892088Z",
+        "id": "CVE-2019-11358",
+        "options": [
+         {
+          "exploitation": "none"
+         },
+         {
+          "automatable": "no"
+         },
+         {
+          "technicalImpact": "partial"
+         }
+        ],
+        "role": "CISA Coordinator",
+        "version": "2.0.3"
+       }
+      }
+     ]
+    },
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:jquery:jquery:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "3.4.0",
+          "matchCriteriaId": "D2D193C7-2259-492F-8B85-E74C57A7426A"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "http://lists.opensuse.org/opensuse-security-announce/2019-08/msg00006.html",
+      "source": "cve@mitre.org",
+      "tags": [
+       "Mailing List",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "http://lists.opensuse.org/opensuse-security-announce/2019-08/msg00025.html",
+      "source": "cve@mitre.org",
+      "tags": [
+       "Mailing List",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "http://packetstormsecurity.com/files/152787/dotCMS-5.1.1-Vulnerable-Dependencies.html",
+      "source": "cve@mitre.org",
+      "tags": [
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "http://packetstormsecurity.com/files/153237/RetireJS-CORS-Issue-Script-Execution.html",
+      "source": "cve@mitre.org",
+      "tags": [
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "http://packetstormsecurity.com/files/156743/OctoberCMS-Insecure-Dependencies.html",
+      "source": "cve@mitre.org",
+      "tags": [
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "http://seclists.org/fulldisclosure/2019/May/10",
+      "source": "cve@mitre.org",
+      "tags": [
+       "Mailing List",
+       "Third Party Advisory"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2020-11022",
+    "sourceIdentifier": "security-advisories@github.com",
+    "published": "2020-04-29T22:15:11.903",
+    "lastModified": "2026-11-02T18:18:28.487",
+    "vulnStatus": "Modified",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "In jQuery starting with 1.12.0 and before 3.5.0, passing HTML from untrusted sources - even after sanitizing it - to one of jQuery's DOM manipulation methods (i.e. .html(), .append(), and others) may execute untrusted code. This problem is patched in jQuery 3.5.0."
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "security-advisories@github.com",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:H/I:L/A:N",
+        "baseScore": 6.9,
+        "baseSeverity": "MEDIUM",
+        "attackVector": "NETWORK",
+        "attackComplexity": "HIGH",
+        "privilegesRequired": "NONE",
+        "userInteraction": "REQUIRED",
+        "scope": "CHANGED",
+        "confidentialityImpact": "HIGH",
+        "integrityImpact": "LOW",
+        "availabilityImpact": "NONE"
+       },
+       "exploitabilityScore": 1.6,
+       "impactScore": 4.7
+      },
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+        "baseScore": 6.1,
+        "baseSeverity": "MEDIUM",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "REQUIRED",
+        "scope": "CHANGED",
+        "confidentialityImpact": "LOW",
+        "integrityImpact": "LOW",
+        "availabilityImpact": "NONE"
+       },
+       "exploitabilityScore": 2.8,
+       "impactScore": 2.7
+      }
+     ],
+     "cvssMetricV2": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:N/AC:M/Au:N/C:N/I:P/A:N",
+        "baseScore": 4.3,
+        "accessVector": "NETWORK",
+        "accessComplexity": "MEDIUM",
+        "authentication": "NONE",
+        "confidentialityImpact": "NONE",
+        "integrityImpact": "PARTIAL",
+        "availabilityImpact": "NONE"
+       },
+       "baseSeverity": "MEDIUM",
+       "exploitabilityScore": 8.6,
+       "impactScore": 2.9,
+       "acInsufInfo": false,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": true
+      }
+     ],
+     "ssvcV203": [
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "ssvcData": {
+        "timestamp": "2026-11-02T17:53:59.958763Z",
+        "id": "CVE-2020-11022",
+        "options": [
+         {
+          "exploitation": "none"
+         },
+         {
+          "automatable": "no"
+         },
+         {
+          "technicalImpact": "partial"
+         }
+        ],
+        "role": "CISA Coordinator",
+        "version": "2.0.3"
+       }
+      }
+     ]
+    },
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:jquery:jquery:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "1.2",
+          "versionEndExcluding": "3.5.0",
+          "matchCriteriaId": "B5CFA4CA-5296-4B78-8D65-34FC63A09DEF"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "http://security.netapp.com/advisory/ntap-20200511-0006",
+      "source": "security-advisories@github.com"
+     },
+     {
+      "url": "https://blog.jquery.com/2020/04/10/jquery-3-5-0-released",
+      "source": "security-advisories@github.com"
+     },
+     {
+      "url": "https://github.com/jquery/jquery/commit/1d61fd9407e6fbe82fe55cb0b938307aa0791f77",
+      "source": "security-advisories@github.com",
+      "tags": [
+       "Patch",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "https://github.com/jquery/jquery/releases/tag/3.5.0",
+      "source": "security-advisories@github.com"
+     },
+     {
+      "url": "https://github.com/jquery/jquery/security/advisories/GHSA-gxr4-xjj5-5px2",
+      "source": "security-advisories@github.com",
+      "tags": [
+       "Mitigation",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "https://github.com/maximebf/php-debugbar/commit/847216e60544258c881f2733d699bbcfeefac0fc",
+      "source": "security-advisories@github.com"
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2020-11023",
+    "sourceIdentifier": "security-advisories@github.com",
+    "published": "2020-04-29T21:15:11.743",
+    "lastModified": "2026-06-17T02:48:52.930",
+    "vulnStatus": "Analyzed",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "In jQuery versions greater than or equal to 1.0.3 and before 3.5.0, passing HTML containing <option> elements from untrusted sources - even after sanitizing it - to one of jQuery's DOM manipulation methods (i.e. .html(), .append(), and others) may execute untrusted code. This problem is patched in jQuery 3.5.0."
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "security-advisories@github.com",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:H/I:L/A:N",
+        "baseScore": 6.9,
+        "baseSeverity": "MEDIUM",
+        "attackVector": "NETWORK",
+        "attackComplexity": "HIGH",
+        "privilegesRequired": "NONE",
+        "userInteraction": "REQUIRED",
+        "scope": "CHANGED",
+        "confidentialityImpact": "HIGH",
+        "integrityImpact": "LOW",
+        "availabilityImpact": "NONE"
+       },
+       "exploitabilityScore": 1.6,
+       "impactScore": 4.7
+      },
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+        "baseScore": 6.1,
+        "baseSeverity": "MEDIUM",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "REQUIRED",
+        "scope": "CHANGED",
+        "confidentialityImpact": "LOW",
+        "integrityImpact": "LOW",
+        "availabilityImpact": "NONE"
+       },
+       "exploitabilityScore": 2.8,
+       "impactScore": 2.7
+      }
+     ],
+     "cvssMetricV2": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:N/AC:M/Au:N/C:N/I:P/A:N",
+        "baseScore": 4.3,
+        "accessVector": "NETWORK",
+        "accessComplexity": "MEDIUM",
+        "authentication": "NONE",
+        "confidentialityImpact": "NONE",
+        "integrityImpact": "PARTIAL",
+        "availabilityImpact": "NONE"
+       },
+       "baseSeverity": "MEDIUM",
+       "exploitabilityScore": 8.6,
+       "impactScore": 2.9,
+       "acInsufInfo": false,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": true
+      }
+     ],
+     "ssvcV203": [
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "ssvcData": {
+        "timestamp": "2025-01-23T18:07:17.892570Z",
+        "id": "CVE-2020-11023",
+        "options": [
+         {
+          "exploitation": "active"
+         },
+         {
+          "automatable": "no"
+         },
+         {
+          "technicalImpact": "partial"
+         }
+        ],
+        "role": "CISA Coordinator",
+        "version": "2.0.3"
+       }
+      }
+     ]
+    },
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:jquery:jquery:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "1.0.3",
+          "versionEndExcluding": "3.5.0",
+          "matchCriteriaId": "1888A4D3-5058-41FC-9F3B-E837CFC0505C"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "http://lists.opensuse.org/opensuse-security-announce/2020-07/msg00067.html",
+      "source": "security-advisories@github.com",
+      "tags": [
+       "Broken Link"
+      ]
+     },
+     {
+      "url": "http://lists.opensuse.org/opensuse-security-announce/2020-07/msg00085.html",
+      "source": "security-advisories@github.com",
+      "tags": [
+       "Broken Link"
+      ]
+     },
+     {
+      "url": "http://lists.opensuse.org/opensuse-security-announce/2020-11/msg00039.html",
+      "source": "security-advisories@github.com",
+      "tags": [
+       "Broken Link",
+       "Mailing List",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "http://packetstormsecurity.com/files/162160/jQuery-1.0.3-Cross-Site-Scripting.html",
+      "source": "security-advisories@github.com",
+      "tags": [
+       "Exploit",
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "https://blog.jquery.com/2020/04/10/jquery-3-5-0-released",
+      "source": "security-advisories@github.com",
+      "tags": [
+       "Release Notes",
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "https://github.com/jquery/jquery/security/advisories/GHSA-jpcq-cgw6-v4j6",
+      "source": "security-advisories@github.com",
+      "tags": [
+       "Third Party Advisory"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2021-23017",
+    "sourceIdentifier": "f5sirt@f5.com",
+    "published": "2021-06-01T13:15:07.853",
+    "lastModified": "2026-06-17T03:38:13.130",
+    "vulnStatus": "Modified",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "A security issue in nginx resolver was identified, which might allow an attacker who is able to forge UDP packets from the DNS server to cause 1-byte memory overwrite, resulting in worker process crash or potential other impact."
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:L",
+        "baseScore": 7.7,
+        "baseSeverity": "HIGH",
+        "attackVector": "NETWORK",
+        "attackComplexity": "HIGH",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "HIGH",
+        "integrityImpact": "HIGH",
+        "availabilityImpact": "LOW"
+       },
+       "exploitabilityScore": 2.2,
+       "impactScore": 5.5
+      }
+     ],
+     "cvssMetricV2": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:N/AC:M/Au:N/C:P/I:P/A:P",
+        "baseScore": 6.8,
+        "accessVector": "NETWORK",
+        "accessComplexity": "MEDIUM",
+        "authentication": "NONE",
+        "confidentialityImpact": "PARTIAL",
+        "integrityImpact": "PARTIAL",
+        "availabilityImpact": "PARTIAL"
+       },
+       "baseSeverity": "MEDIUM",
+       "exploitabilityScore": 8.6,
+       "impactScore": 6.4,
+       "acInsufInfo": false,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": false
+      }
+     ]
+    },
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:nginx:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "0.6.18",
+          "versionEndExcluding": "1.20.1",
+          "matchCriteriaId": "236E1381-BE09-4C0B-9319-E803B7163ECC"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "http://mailman.nginx.org/pipermail/nginx-announce/2021/000300.html",
+      "source": "f5sirt@f5.com",
+      "tags": [
+       "Mailing List",
+       "Patch",
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "http://packetstormsecurity.com/files/167720/Nginx-1.20.0-Denial-Of-Service.html",
+      "source": "f5sirt@f5.com",
+      "tags": [
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "https://lists.apache.org/thread.html/r37e6b2165f7c910d8e15fd54f4697857619ad2625f56583802004009%40%3Cnotifications.apisix.apache.org%3E",
+      "source": "f5sirt@f5.com"
+     },
+     {
+      "url": "https://lists.apache.org/thread.html/r4d4966221ca399ce948ef34884652265729d7d9ef8179c78d7f17e7f%40%3Cnotifications.apisix.apache.org%3E",
+      "source": "f5sirt@f5.com"
+     },
+     {
+      "url": "https://lists.apache.org/thread.html/r6fc5c57b38e93e36213e9a18c8a4e5dbd5ced1c7e57f08a1735975ba%40%3Cnotifications.apisix.apache.org%3E",
+      "source": "f5sirt@f5.com"
+     },
+     {
+      "url": "https://lists.apache.org/thread.html/rf232eecd47fdc44520192810560303073cefd684b321f85e311bad31%40%3Cnotifications.apisix.apache.org%3E",
+      "source": "f5sirt@f5.com"
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2021-3449",
+    "sourceIdentifier": "openssl-security@openssl.org",
+    "published": "2021-03-25T15:15:13.450",
+    "lastModified": "2026-10-08T22:17:11.243",
+    "vulnStatus": "Modified",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "An OpenSSL TLS server may crash if sent a maliciously crafted renegotiation ClientHello message from a client. If a TLSv1.2 renegotiation ClientHello omits the signature_algorithms extension (where it was present in the initial ClientHello), but includes a signature_algorithms_cert extension then a NULL pointer dereference will result, leading to a crash and a denial of service attack. A server is only vulnerable if it has TLSv1.2 and renegotiation enabled (which is the default configuration). OpenSSL TLS clients are not impacted by this issue. All OpenSSL 1.1.1 versions are affected by this issue. Users of these versions should upgrade to OpenSSL 1.1.1k. OpenSSL 1.0.2 is not impacted by this issue. Fixed in OpenSSL 1.1.1k (Affected 1.1.1-1.1.1j)."
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "baseScore": 5.9,
+        "baseSeverity": "MEDIUM",
+        "attackVector": "NETWORK",
+        "attackComplexity": "HIGH",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "NONE",
+        "integrityImpact": "NONE",
+        "availabilityImpact": "HIGH"
+       },
+       "exploitabilityScore": 2.2,
+       "impactScore": 3.6
+      }
+     ],
+     "cvssMetricV2": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:N/AC:M/Au:N/C:N/I:N/A:P",
+        "baseScore": 4.3,
+        "accessVector": "NETWORK",
+        "accessComplexity": "MEDIUM",
+        "authentication": "NONE",
+        "confidentialityImpact": "NONE",
+        "integrityImpact": "NONE",
+        "availabilityImpact": "PARTIAL"
+       },
+       "baseSeverity": "MEDIUM",
+       "exploitabilityScore": 8.6,
+       "impactScore": 2.9,
+       "acInsufInfo": false,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": false
+      }
+     ],
+     "ssvcV203": [
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "ssvcData": {
+        "timestamp": "2026-10-08T21:05:43.522199Z",
+        "id": "CVE-2021-3449",
+        "options": [
+         {
+          "exploitation": "none"
+         },
+         {
+          "automatable": "yes"
+         },
+         {
+          "technicalImpact": "partial"
+         }
+        ],
+        "role": "CISA Coordinator",
+        "version": "2.0.3"
+       }
+      }
+     ]
+    },
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:openssl:openssl:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "1.1.1",
+          "versionEndExcluding": "1.1.1k",
+          "matchCriteriaId": "B213E696-A6D9-45E7-B4E4-E4CFE54ECEB8"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "http://www.openwall.com/lists/oss-security/2021/03/27/1",
+      "source": "openssl-security@openssl.org",
+      "tags": [
+       "Mailing List",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "http://www.openwall.com/lists/oss-security/2021/03/27/2",
+      "source": "openssl-security@openssl.org",
+      "tags": [
+       "Mailing List",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "http://www.openwall.com/lists/oss-security/2021/03/28/3",
+      "source": "openssl-security@openssl.org",
+      "tags": [
+       "Mailing List",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "http://www.openwall.com/lists/oss-security/2021/03/28/4",
+      "source": "openssl-security@openssl.org",
+      "tags": [
+       "Mailing List",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "https://cert-portal.siemens.com/productcert/pdf/ssa-389290.pdf",
+      "source": "openssl-security@openssl.org",
+      "tags": [
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "https://cert-portal.siemens.com/productcert/pdf/ssa-772220.pdf",
+      "source": "openssl-security@openssl.org",
+      "tags": [
+       "Patch",
+       "Third Party Advisory"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2021-41773",
+    "sourceIdentifier": "security@apache.org",
+    "published": "2021-10-05T09:15:07.593",
+    "lastModified": "2026-06-17T04:08:53.933",
+    "vulnStatus": "Analyzed",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "A flaw was found in a change made to path normalization in Apache HTTP Server 2.4.49. An attacker could use a path traversal attack to map URLs to files outside the directories configured by Alias-like directives. If files outside of these directories are not protected by the usual default configuration \"require all denied\", these requests can succeed. If CGI scripts are also enabled for these aliased pathes, this could allow for remote code execution. This issue is known to be exploited in the wild. This issue only affects Apache 2.4.49 and not earlier versions. The fix in Apache HTTP Server 2.4.50 was found to be incomplete, see CVE-2021-42013."
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "baseScore": 9.8,
+        "baseSeverity": "CRITICAL",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "HIGH",
+        "integrityImpact": "HIGH",
+        "availabilityImpact": "HIGH"
+       },
+       "exploitabilityScore": 3.9,
+       "impactScore": 5.9
+      },
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+        "baseScore": 7.5,
+        "baseSeverity": "HIGH",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "HIGH",
+        "integrityImpact": "NONE",
+        "availabilityImpact": "NONE"
+       },
+       "exploitabilityScore": 3.9,
+       "impactScore": 3.6
+      }
+     ],
+     "cvssMetricV2": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:N/AC:M/Au:N/C:P/I:N/A:N",
+        "baseScore": 4.3,
+        "accessVector": "NETWORK",
+        "accessComplexity": "MEDIUM",
+        "authentication": "NONE",
+        "confidentialityImpact": "PARTIAL",
+        "integrityImpact": "NONE",
+        "availabilityImpact": "NONE"
+       },
+       "baseSeverity": "MEDIUM",
+       "exploitabilityScore": 8.6,
+       "impactScore": 2.9,
+       "acInsufInfo": false,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": false
+      }
+     ],
+     "ssvcV203": [
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "ssvcData": {
+        "timestamp": "2025-02-04T14:41:10.766482Z",
+        "id": "CVE-2021-41773",
+        "options": [
+         {
+          "exploitation": "active"
+         },
+         {
+          "automatable": "yes"
+         },
+         {
+          "technicalImpact": "total"
+         }
+        ],
+        "role": "CISA Coordinator",
+        "version": "2.0.3"
+       }
+      }
+     ]
+    },
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+          "matchCriteriaId": "B201CFB2-F626-4DD0-9F6A-DFE8F64203E2"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "http://packetstormsecurity.com/files/164418/Apache-HTTP-Server-2.4.49-Path-Traversal-Remote-Code-Execution.html",
+      "source": "security@apache.org",
+      "tags": [
+       "Exploit",
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "http://packetstormsecurity.com/files/164418/Apache-HTTP-Server-2.4.49-Path-Traversal.html",
+      "source": "security@apache.org",
+      "tags": [
+       "Exploit",
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "http://packetstormsecurity.com/files/164629/Apache-2.4.49-2.4.50-Traversal-Remote-Code-Execution.html",
+      "source": "security@apache.org",
+      "tags": [
+       "Exploit",
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "http://packetstormsecurity.com/files/164941/Apache-HTTP-Server-2.4.50-Remote-Code-Execution.html",
+      "source": "security@apache.org",
+      "tags": [
+       "Exploit",
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "http://www.openwall.com/lists/oss-security/2021/10/05/2",
+      "source": "security@apache.org",
+      "tags": [
+       "Mailing List",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "http://www.openwall.com/lists/oss-security/2021/10/07/1",
+      "source": "security@apache.org",
+      "tags": [
+       "Mailing List",
+       "Third Party Advisory"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2022-41741",
+    "sourceIdentifier": "f5sirt@f5.com",
+    "published": "2022-10-19T22:15:12.647",
+    "lastModified": "2026-06-17T05:03:44.713",
+    "vulnStatus": "Modified",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "NGINX Open Source before versions 1.23.2 and 1.22.1, NGINX Open Source Subscription before versions R2 P1 and R1 P1, and NGINX Plus before versions R27 P1 and R26 P1 have a vulnerability in the module ngx_http_mp4_module that might allow a local attacker to corrupt NGINX worker memory, resulting in its termination or potential other impact using a specially crafted audio or video file. The issue affects only NGINX products that are built with the ngx_http_mp4_module, when the mp4 directive is used in the configuration file. Further, the attack is possible only if an attacker can trigger processing of a specially crafted audio or video file with the module ngx_http_mp4_module."
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "f5sirt@f5.com",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H",
+        "baseScore": 7.0,
+        "baseSeverity": "HIGH",
+        "attackVector": "LOCAL",
+        "attackComplexity": "HIGH",
+        "privilegesRequired": "LOW",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "HIGH",
+        "integrityImpact": "HIGH",
+        "availabilityImpact": "HIGH"
+       },
+       "exploitabilityScore": 1.0,
+       "impactScore": 5.9
+      },
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+        "baseScore": 7.8,
+        "baseSeverity": "HIGH",
+        "attackVector": "LOCAL",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "LOW",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "HIGH",
+        "integrityImpact": "HIGH",
+        "availabilityImpact": "HIGH"
+       },
+       "exploitabilityScore": 1.8,
+       "impactScore": 5.9
+      }
+     ],
+     "ssvcV203": [
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "ssvcData": {
+        "timestamp": "2025-05-08T18:12:04.179522Z",
+        "id": "CVE-2022-41741",
+        "options": [
+         {
+          "exploitation": "none"
+         },
+         {
+          "automatable": "no"
+         },
+         {
+          "technicalImpact": "total"
+         }
+        ],
+        "role": "CISA Coordinator",
+        "version": "2.0.3"
+       }
+      }
+     ]
+    },
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:nginx:*:*:*:*:open_source:*:*:*",
+          "versionStartIncluding": "1.1.3",
+          "versionEndIncluding": "1.22.0",
+          "matchCriteriaId": "37C2C47D-5B99-4A7F-8EE8-4E5988BA7CB5"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:nginx:*:*:*:*:plus:*:*:*",
+          "versionStartIncluding": "r22",
+          "versionEndIncluding": "r27",
+          "matchCriteriaId": "B1966323-7D3A-4102-AAB8-C007745BB766"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:nginx:1.23.0:*:*:*:open_source:*:*:*",
+          "matchCriteriaId": "34B07066-845C-45AA-9F0E-576B10EF02EF"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:nginx:1.23.1:*:*:*:open_source:*:*:*",
+          "matchCriteriaId": "8FC6884B-0C16-4ACF-8264-4AC34B9167CD"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:nginx:r1:*:*:*:open_source_subscription:*:*:*",
+          "matchCriteriaId": "666D5C24-4F5A-44D9-B22C-6F0C46164B82"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:nginx:r2:*:*:*:open_source_subscription:*:*:*",
+          "matchCriteriaId": "0EF2AA63-F4C2-476D-BDAE-2D4F63C74867"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:nginx_ingress_controller:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "1.9.0",
+          "versionEndIncluding": "1.12.4",
+          "matchCriteriaId": "D4106C27-B217-4601-98E7-88067B60CE98"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:nginx_ingress_controller:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "2.0.0",
+          "versionEndIncluding": "2.4.0",
+          "matchCriteriaId": "0CEF860F-EF1E-4AAC-9122-F3A4A1510196"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "https://lists.debian.org/debian-lts-announce/2022/11/msg00031.html",
+      "source": "f5sirt@f5.com",
+      "tags": [
+       "Mailing List",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "https://lists.fedoraproject.org/archives/list/package-announce%40lists.fedoraproject.org/message/BPRVYA4FS34VWB4FEFYNAD7Z2LFCJVEI/",
+      "source": "f5sirt@f5.com"
+     },
+     {
+      "url": "https://lists.fedoraproject.org/archives/list/package-announce%40lists.fedoraproject.org/message/FD6M3PVVKO35WLAA7GLDBS6TEQ26SM64/",
+      "source": "f5sirt@f5.com"
+     },
+     {
+      "url": "https://lists.fedoraproject.org/archives/list/package-announce%40lists.fedoraproject.org/message/WBORRVG7VVXYOAIAD64ZHES2U2VIUKFQ/",
+      "source": "f5sirt@f5.com"
+     },
+     {
+      "url": "https://security.netapp.com/advisory/ntap-20230120-0005/",
+      "source": "f5sirt@f5.com",
+      "tags": [
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "https://support.f5.com/csp/article/K81926432",
+      "source": "f5sirt@f5.com",
+      "tags": [
+       "Mitigation",
+       "Vendor Advisory"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2023-44487",
+    "sourceIdentifier": "cve@mitre.org",
+    "published": "2023-10-10T14:15:10.883",
+    "lastModified": "2026-08-11T19:37:30.880",
+    "vulnStatus": "Analyzed",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "The HTTP/2 protocol allows a denial of service (server resource consumption) because request cancellation can reset many streams quickly, as exploited in the wild in August through October 2023."
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "baseScore": 7.5,
+        "baseSeverity": "HIGH",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "NONE",
+        "integrityImpact": "NONE",
+        "availabilityImpact": "HIGH"
+       },
+       "exploitabilityScore": 3.9,
+       "impactScore": 3.6
+      },
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "baseScore": 7.5,
+        "baseSeverity": "HIGH",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "NONE",
+        "integrityImpact": "NONE",
+        "availabilityImpact": "HIGH"
+       },
+       "exploitabilityScore": 3.9,
+       "impactScore": 3.6
+      }
+     ],
+     "ssvcV203": [
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "ssvcData": {
+        "timestamp": "2024-07-23T20:34:21.334116Z",
+        "id": "CVE-2023-44487",
+        "options": [
+         {
+          "exploitation": "active"
+         },
+         {
+          "automatable": "yes"
+         },
+         {
+          "technicalImpact": "partial"
+         }
+        ],
+        "role": "CISA Coordinator",
+        "version": "2.0.3"
+       }
+      }
+     ]
+    },
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_access_policy_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "13.1.0",
+          "versionEndIncluding": "13.1.5",
+          "matchCriteriaId": "D93F04AD-DF14-48AB-9F13-8B2E491CF42E"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_access_policy_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "14.1.0",
+          "versionEndIncluding": "14.1.5",
+          "matchCriteriaId": "7522C760-7E07-406F-BF50-5656D5723C4F"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_access_policy_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "15.1.0",
+          "versionEndIncluding": "15.1.10",
+          "matchCriteriaId": "3A7F605E-EB10-40FB-98D6-7E3A95E310BC"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_access_policy_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "16.1.0",
+          "versionEndIncluding": "16.1.4",
+          "matchCriteriaId": "783E62F2-F867-48F1-B123-D1227C970674"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_access_policy_manager:17.1.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "0A8D90B7-A1AF-4EFB-B688-1563D81E5C6D"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_advanced_firewall_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "13.1.0",
+          "versionEndIncluding": "13.1.5",
+          "matchCriteriaId": "6603ED6A-3366-4572-AFCD-B3D4B1EC7606"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_advanced_firewall_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "14.1.0",
+          "versionEndIncluding": "14.1.5",
+          "matchCriteriaId": "88978E38-81D3-4EFE-8525-A300B101FA69"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_advanced_firewall_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "15.1.0",
+          "versionEndIncluding": "15.1.10",
+          "matchCriteriaId": "0510296F-92D7-4388-AE3A-0D9799C2FC4D"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_advanced_firewall_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "16.1.0",
+          "versionEndIncluding": "16.1.4",
+          "matchCriteriaId": "D7698D6C-B1F7-43C1-BBA6-88E956356B3D"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_advanced_firewall_manager:17.1.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "1A1CC91B-6920-4AF0-9EDD-DD3189E78F4D"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_advanced_web_application_firewall:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "13.1.0",
+          "versionEndIncluding": "13.1.5",
+          "matchCriteriaId": "05E452AA-A520-4CBE-8767-147772B69194"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_advanced_web_application_firewall:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "14.1.0",
+          "versionEndIncluding": "14.1.5",
+          "matchCriteriaId": "596FC5D5-7329-4E39-841E-CAE937C02219"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_advanced_web_application_firewall:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "15.1.0",
+          "versionEndIncluding": "15.1.10",
+          "matchCriteriaId": "B3C7A168-F370-441E-8790-73014BCEC39F"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_advanced_web_application_firewall:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "16.1.0",
+          "versionEndIncluding": "16.1.4",
+          "matchCriteriaId": "CF16FD01-7704-40AB-ACB2-80A883804D22"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_advanced_web_application_firewall:17.1.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "1769D69A-CB59-46B1-89B3-FB97DC6DEB9B"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_analytics:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "13.1.0",
+          "versionEndIncluding": "13.1.5",
+          "matchCriteriaId": "9167FEC1-2C37-4946-9657-B4E69301FB24"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_analytics:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "14.1.0",
+          "versionEndIncluding": "14.1.5",
+          "matchCriteriaId": "7B4B3442-E0C0-48CD-87AD-060E15C9801E"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_analytics:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "15.1.0",
+          "versionEndIncluding": "15.1.10",
+          "matchCriteriaId": "8FA85EC1-D91A-49DD-949B-2AF7AC813CA5"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_analytics:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "16.1.0",
+          "versionEndIncluding": "16.1.4",
+          "matchCriteriaId": "20662BB0-4C3D-4CF0-B068-3555C65DD06C"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_analytics:17.1.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "59203EBF-C52A-45A1-B8DF-00E17E3EFB51"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_application_acceleration_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "13.1.0",
+          "versionEndIncluding": "13.1.5",
+          "matchCriteriaId": "7EC2324D-EC8B-41DF-88A7-819E53AAD0FC"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_application_acceleration_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "14.1.0",
+          "versionEndIncluding": "14.1.5",
+          "matchCriteriaId": "9B88F9D1-B54B-40C7-A18A-26C4A071D7EC"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_application_acceleration_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "15.1.0",
+          "versionEndIncluding": "15.1.10",
+          "matchCriteriaId": "C8F39403-C259-4D6F-9E9A-53671017EEDB"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_application_acceleration_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "16.1.0",
+          "versionEndIncluding": "16.1.4",
+          "matchCriteriaId": "220F2D38-FA82-45EF-B957-7678C9FEDBC1"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_application_acceleration_manager:17.1.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "5C698C1C-A3DD-46E2-B05A-12F2604E7F85"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_application_security_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "13.1.0",
+          "versionEndIncluding": "13.1.5",
+          "matchCriteriaId": "922AA845-530A-4B4B-9976-4CBC30C8A324"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_application_security_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "14.1.0",
+          "versionEndIncluding": "14.1.5",
+          "matchCriteriaId": "F938EB43-8373-47EB-B269-C6DF058A9244"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_application_security_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "15.1.0",
+          "versionEndIncluding": "15.1.10",
+          "matchCriteriaId": "1771493E-ACAA-477F-8AB4-25DB12F6AD6E"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_application_security_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "16.1.0",
+          "versionEndIncluding": "16.1.4",
+          "matchCriteriaId": "5E86F3D5-65A4-48CE-A6A2-736BBB88E3F8"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_application_security_manager:17.1.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "87670A74-34FE-45DF-A725-25B804C845B3"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_application_visibility_and_reporting:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "13.1.0",
+          "versionEndIncluding": "13.1.5",
+          "matchCriteriaId": "C7E422F6-C4C2-43AC-B137-0997B5739030"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_application_visibility_and_reporting:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "14.1.0",
+          "versionEndIncluding": "14.1.5",
+          "matchCriteriaId": "CC3F710F-DBCB-4976-9719-CF063DA22377"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_application_visibility_and_reporting:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "15.1.0",
+          "versionEndIncluding": "15.1.10",
+          "matchCriteriaId": "4B9B76A1-7C5A-453F-A4ED-F1A81BCEBEB5"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_application_visibility_and_reporting:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "16.1.0",
+          "versionEndIncluding": "16.1.4",
+          "matchCriteriaId": "88EDFCD9-775C-48FA-9CDA-2B04DA8D0612"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_application_visibility_and_reporting:17.1.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "67DB21AE-DF53-442D-B492-C4ED9A20B105"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_carrier-grade_nat:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "13.1.0",
+          "versionEndIncluding": "13.1.5",
+          "matchCriteriaId": "4C9FCBCB-9CE0-49E7-85C8-69E71D211912"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_carrier-grade_nat:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "14.1.0",
+          "versionEndIncluding": "14.1.5",
+          "matchCriteriaId": "112DFA85-90AD-478D-BD70-8C7C0C074F1B"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_carrier-grade_nat:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "15.1.0",
+          "versionEndIncluding": "15.1.10",
+          "matchCriteriaId": "DB704A1C-D8B7-48BB-A15A-C14DB591FE4A"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_carrier-grade_nat:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "16.1.0",
+          "versionEndIncluding": "16.1.4",
+          "matchCriteriaId": "21D51D9F-2840-4DEA-A007-D20111A1745C"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_carrier-grade_nat:17.1.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "7BC1D037-74D2-4F92-89AD-C90F6CBF440B"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_ddos_hybrid_defender:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "13.1.0",
+          "versionEndIncluding": "13.1.5",
+          "matchCriteriaId": "CAEF3EA4-7D5A-4B44-9CE3-258AEC745866"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_ddos_hybrid_defender:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "14.1.0",
+          "versionEndIncluding": "14.1.5",
+          "matchCriteriaId": "2FBCE2D1-9D93-415D-AB2C-2060307C305A"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_ddos_hybrid_defender:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "15.1.0",
+          "versionEndIncluding": "15.1.10",
+          "matchCriteriaId": "8070B469-8CC4-4D2F-97D7-12D0ABB963C1"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_ddos_hybrid_defender:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "16.1.0",
+          "versionEndIncluding": "16.1.4",
+          "matchCriteriaId": "A326597E-725D-45DE-BEF7-2ED92137B253"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_ddos_hybrid_defender:17.1.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "7B235A78-649B-46C5-B24B-AB485A884654"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_domain_name_system:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "13.1.0",
+          "versionEndIncluding": "13.1.5",
+          "matchCriteriaId": "08B25AAB-A98C-4F89-9131-29E3A8C0ED23"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_domain_name_system:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "14.1.0",
+          "versionEndIncluding": "14.1.5",
+          "matchCriteriaId": "ED9B976A-D3AD-4445-BF8A-067C3EBDFBB0"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_domain_name_system:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "15.1.0",
+          "versionEndIncluding": "15.1.10",
+          "matchCriteriaId": "98D2CE1E-DED0-470A-AA78-C78EF769C38E"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_domain_name_system:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "16.1.0",
+          "versionEndIncluding": "16.1.4",
+          "matchCriteriaId": "C966FABA-7199-4F0D-AB8C-4590FE9D2FFF"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_domain_name_system:17.1.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "84D00768-E71B-4FF7-A7BF-F2C8CFBC900D"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_fraud_protection_service:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "13.1.0",
+          "versionEndIncluding": "13.1.5",
+          "matchCriteriaId": "E3D2ABA3-D4A9-4267-B0DF-7C3BBEEAEB66"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_fraud_protection_service:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "14.1.0",
+          "versionEndIncluding": "14.1.5",
+          "matchCriteriaId": "BC36311E-BB00-4750-85C8-51F5A2604F07"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_fraud_protection_service:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "15.1.0",
+          "versionEndIncluding": "15.1.10",
+          "matchCriteriaId": "A65D357E-4B40-42EC-9AAA-2B6CEF78C401"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_fraud_protection_service:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "16.1.0",
+          "versionEndIncluding": "16.1.4",
+          "matchCriteriaId": "D7EF9865-FE65-4DFB-BF21-62FBCE65FF1C"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_fraud_protection_service:17.1.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "ABBD10E8-6054-408F-9687-B9BF6375CA09"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_global_traffic_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "13.1.0",
+          "versionEndIncluding": "13.1.5",
+          "matchCriteriaId": "E6018B01-048C-43BB-A78D-66910ED60CA9"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_global_traffic_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "14.1.0",
+          "versionEndIncluding": "14.1.5",
+          "matchCriteriaId": "3A6A5686-5A8B-45D5-9165-BC99D2CCAC47"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_global_traffic_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "15.1.0",
+          "versionEndIncluding": "15.1.10",
+          "matchCriteriaId": "5D2A121F-5BD2-4263-8ED3-1DDE25B5C306"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_global_traffic_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "16.1.0",
+          "versionEndIncluding": "16.1.4",
+          "matchCriteriaId": "0A4F7BAD-3EDD-4DE0-AAB7-DE5ACA34DD79"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_global_traffic_manager:17.1.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "83794B04-87E2-4CA9-81F5-BB820D0F5395"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_link_controller:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "13.1.0",
+          "versionEndIncluding": "13.1.5",
+          "matchCriteriaId": "D9EC2237-117F-43BD-ADEC-516CF72E04EF"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_link_controller:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "14.1.0",
+          "versionEndIncluding": "14.1.5",
+          "matchCriteriaId": "F70D4B6F-65CF-48F4-9A07-072DFBCE53D9"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_link_controller:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "15.1.0",
+          "versionEndIncluding": "15.1.10",
+          "matchCriteriaId": "29563719-1AF2-4BB8-8CCA-A0869F87795D"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_link_controller:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "16.1.0",
+          "versionEndIncluding": "16.1.4",
+          "matchCriteriaId": "D24815DD-579A-46D1-B9F2-3BB2C56BC54D"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_link_controller:17.1.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "0A6E7035-3299-474F-8F67-945EA9A059D0"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_local_traffic_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "13.1.0",
+          "versionEndIncluding": "13.1.5",
+          "matchCriteriaId": "0360F76D-E75E-4B05-A294-B47012323ED9"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_local_traffic_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "14.1.0",
+          "versionEndIncluding": "14.1.5",
+          "matchCriteriaId": "7A4607BF-41AC-4E84-A110-74E085FF0445"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_local_traffic_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "15.1.0",
+          "versionEndIncluding": "15.1.10",
+          "matchCriteriaId": "441CC945-7CA3-49C0-AE10-94725301E31D"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_local_traffic_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "16.1.0",
+          "versionEndIncluding": "16.1.4",
+          "matchCriteriaId": "46BA8E8A-6ED5-4FB2-8BBC-586AA031085A"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_local_traffic_manager:17.1.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "56FB92F7-FF1E-425D-A5AB-9D9FB0BB9450"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_next:20.0.1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "969C4F14-F6D6-46D6-B348-FC1463877680"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_next_service_proxy_for_kubernetes:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "1.5.0",
+          "versionEndIncluding": "1.8.2",
+          "matchCriteriaId": "41AD5040-1250-45F5-AB63-63F333D49BCC"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_policy_enforcement_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "13.1.0",
+          "versionEndIncluding": "13.1.5",
+          "matchCriteriaId": "8257AA59-C14D-4EC1-B22C-DFBB92CBC297"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_policy_enforcement_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "14.1.0",
+          "versionEndIncluding": "14.1.5",
+          "matchCriteriaId": "37DB32BB-F4BA-4FB5-94B1-55C3F06749CF"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_policy_enforcement_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "15.1.0",
+          "versionEndIncluding": "15.1.10",
+          "matchCriteriaId": "FFF5007E-761C-4697-8D34-C064DF0ABE8D"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_policy_enforcement_manager:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "16.1.0",
+          "versionEndIncluding": "16.1.4",
+          "matchCriteriaId": "910441D3-90EF-4375-B007-D51120A60AB2"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_policy_enforcement_manager:17.1.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "667EB77B-DA13-4BA4-9371-EE3F3A109F38"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_ssl_orchestrator:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "13.1.0",
+          "versionEndIncluding": "13.1.5",
+          "matchCriteriaId": "8A6F9699-A485-4614-8F38-5A556D31617E"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_ssl_orchestrator:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "14.1.0",
+          "versionEndIncluding": "14.1.5",
+          "matchCriteriaId": "5A90F547-97A2-41EC-9FDF-25F869F0FA38"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_ssl_orchestrator:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "15.1.0",
+          "versionEndIncluding": "15.1.10",
+          "matchCriteriaId": "E76E1B82-F1DC-4366-B388-DBDF16C586A0"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_ssl_orchestrator:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "16.1.0",
+          "versionEndIncluding": "16.1.4",
+          "matchCriteriaId": "660137F4-15A1-42D1-BBAC-99A1D5BB398B"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_ssl_orchestrator:17.1.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "C446827A-1F71-4FAD-9422-580642D26AD1"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_webaccelerator:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "13.1.0",
+          "versionEndIncluding": "13.1.5",
+          "matchCriteriaId": "1932D32D-0E4B-4BBD-816F-6D47AB2E2F04"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_webaccelerator:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "14.1.0",
+          "versionEndIncluding": "14.1.5",
+          "matchCriteriaId": "D47B7691-A95B-45C0-BAB4-27E047F3C379"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_webaccelerator:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "15.1.0",
+          "versionEndIncluding": "15.1.10",
+          "matchCriteriaId": "2CD1637D-0E42-4928-867A-BA0FDB6E8462"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_webaccelerator:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "16.1.0",
+          "versionEndIncluding": "16.1.4",
+          "matchCriteriaId": "3A599F90-F66B-4DF0-AD7D-D234F328BD59"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_webaccelerator:17.1.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "3D1B2000-C3FE-4B4C-885A-A5076EB164E1"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_websafe:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "13.1.0",
+          "versionEndIncluding": "13.1.5",
+          "matchCriteriaId": "5326759A-AFB0-4A15-B4E9-3C9A2E5DB32A"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_websafe:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "14.1.0",
+          "versionEndIncluding": "14.1.5",
+          "matchCriteriaId": "57D92D05-C67D-437E-88F3-DCC3F6B0ED2F"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_websafe:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "15.1.0",
+          "versionEndIncluding": "15.1.10",
+          "matchCriteriaId": "ECCB8C30-861E-4E48-A5F5-30EE523C1FB6"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_websafe:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "16.1.0",
+          "versionEndIncluding": "16.1.4",
+          "matchCriteriaId": "F5FEAD2A-3A58-432E-BEBB-6E3FDE24395F"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:big-ip_websafe:17.1.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "8AB23AE6-245E-43D6-B832-933F8259F937"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:nginx:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "1.9.5",
+          "versionEndIncluding": "1.25.2",
+          "matchCriteriaId": "1188B4A9-2684-413C-83D1-E91C75AE0FCF"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:nginx_ingress_controller:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "2.0.0",
+          "versionEndIncluding": "2.4.2",
+          "matchCriteriaId": "3337609D-5291-4A52-BC6A-6A8D4E60EB20"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:nginx_ingress_controller:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "3.0.0",
+          "versionEndIncluding": "3.3.0",
+          "matchCriteriaId": "6CF0ABD9-EB28-4966-8C31-EED7AFBF1527"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:nginx_plus:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "r25",
+          "versionEndExcluding": "r29",
+          "matchCriteriaId": "F291CB34-47A4-425A-A200-087CC295AEC8"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:nginx_plus:r29:-:*:*:*:*:*:*",
+          "matchCriteriaId": "5892B558-EC3A-43FF-A1D5-B2D9F70796F0"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:f5:nginx_plus:r30:-:*:*:*:*:*:*",
+          "matchCriteriaId": "96BF2B19-52C7-4051-BA58-CAE6F912B72F"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "http://www.openwall.com/lists/oss-security/2023/10/10/6",
+      "source": "cve@mitre.org",
+      "tags": [
+       "Mailing List",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "http://www.openwall.com/lists/oss-security/2023/10/10/7",
+      "source": "cve@mitre.org",
+      "tags": [
+       "Mailing List",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "http://www.openwall.com/lists/oss-security/2023/10/13/4",
+      "source": "cve@mitre.org",
+      "tags": [
+       "Mailing List",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "http://www.openwall.com/lists/oss-security/2023/10/13/9",
+      "source": "cve@mitre.org",
+      "tags": [
+       "Mailing List",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "http://www.openwall.com/lists/oss-security/2023/10/18/4",
+      "source": "cve@mitre.org",
+      "tags": [
+       "Mailing List",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "http://www.openwall.com/lists/oss-security/2023/10/18/8",
+      "source": "cve@mitre.org",
+      "tags": [
+       "Mailing List",
+       "Third Party Advisory"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2024-29041",
+    "sourceIdentifier": "security-advisories@github.com",
+    "published": "2024-03-25T21:15:46.847",
+    "lastModified": "2026-06-17T07:22:18.493",
+    "vulnStatus": "Analyzed",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "Express.js minimalist web framework for node. Versions of Express.js prior to 4.19.0 and all pre-release alpha and beta versions of 5.0 are affected by an open redirect vulnerability using malformed URLs. When a user of Express performs a redirect using a user-provided URL Express performs an encode [using `encodeurl`](https://github.com/pillarjs/encodeurl) on the contents before passing it to the `location` header. This can cause malformed URLs to be evaluated in unexpected ways by common redirect allow list implementations in Express applications, leading to an Open Redirect via bypass of a properly implemented allow list. The main method impacted is `res.location()` but this is also called from within `res.redirect()`. The vulnerability is fixed in 4.19.2 and 5.0.0-beta.3."
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "security-advisories@github.com",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+        "baseScore": 6.1,
+        "baseSeverity": "MEDIUM",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "REQUIRED",
+        "scope": "CHANGED",
+        "confidentialityImpact": "LOW",
+        "integrityImpact": "LOW",
+        "availabilityImpact": "NONE"
+       },
+       "exploitabilityScore": 2.8,
+       "impactScore": 2.7
+      }
+     ],
+     "ssvcV203": [
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "ssvcData": {
+        "timestamp": "2024-03-26T13:59:28.274744Z",
+        "id": "CVE-2024-29041",
+        "options": [
+         {
+          "exploitation": "none"
+         },
+         {
+          "automatable": "no"
+         },
+         {
+          "technicalImpact": "partial"
+         }
+        ],
+        "role": "CISA Coordinator",
+        "version": "2.0.3"
+       }
+      }
+     ]
+    },
+    "configurations": [
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:openjsf:express:*:*:*:*:*:node.js:*:*",
+          "versionEndExcluding": "4.19.2",
+          "matchCriteriaId": "FB797C75-19DA-4D3C-A46D-528CF9C5F307"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:openjsf:express:5.0.0:alpha1:*:*:*:node.js:*:*",
+          "matchCriteriaId": "50C7D4CD-B4D9-433E-B3FC-AB309FA31CCA"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:openjsf:express:5.0.0:alpha2:*:*:*:node.js:*:*",
+          "matchCriteriaId": "7DFB65DE-73BB-4BB5-84BA-67B187DD2DA9"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:openjsf:express:5.0.0:alpha3:*:*:*:node.js:*:*",
+          "matchCriteriaId": "B709D2E7-2D50-4A90-B000-0DEB55B80682"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:openjsf:express:5.0.0:alpha4:*:*:*:node.js:*:*",
+          "matchCriteriaId": "E388EA8E-03EF-41C9-98C6-68D96DAF92A8"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:openjsf:express:5.0.0:alpha5:*:*:*:node.js:*:*",
+          "matchCriteriaId": "A7D7FA44-E213-4931-A92B-2C46CA1F6EC5"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:openjsf:express:5.0.0:alpha6:*:*:*:node.js:*:*",
+          "matchCriteriaId": "EBFE2596-A7DE-455C-A59A-1B56ACA82D4F"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:openjsf:express:5.0.0:alpha7:*:*:*:node.js:*:*",
+          "matchCriteriaId": "F68E52F1-1A06-45D4-8593-3D5D7EC32330"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:openjsf:express:5.0.0:alpha8:*:*:*:node.js:*:*",
+          "matchCriteriaId": "0F5FEAD7-A1EB-4FB1-8B15-A717642961F0"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:openjsf:express:5.0.0:beta1:*:*:*:node.js:*:*",
+          "matchCriteriaId": "2CC3B849-8DAF-47E5-A4EB-E93394C7396A"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:openjsf:express:5.0.0:beta2:*:*:*:node.js:*:*",
+          "matchCriteriaId": "6058D4DD-DE9D-4AD9-87A0-22F81C33F81E"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "https://expressjs.com/en/4x/api.html#res.location",
+      "source": "security-advisories@github.com",
+      "tags": [
+       "Technical Description"
+      ]
+     },
+     {
+      "url": "https://github.com/expressjs/express/commit/0867302ddbde0e9463d0564fea5861feb708c2dd",
+      "source": "security-advisories@github.com",
+      "tags": [
+       "Patch"
+      ]
+     },
+     {
+      "url": "https://github.com/expressjs/express/commit/0b746953c4bd8e377123527db11f9cd866e39f94",
+      "source": "security-advisories@github.com",
+      "tags": [
+       "Patch"
+      ]
+     },
+     {
+      "url": "https://github.com/expressjs/express/pull/5539",
+      "source": "security-advisories@github.com",
+      "tags": [
+       "Issue Tracking"
+      ]
+     },
+     {
+      "url": "https://github.com/expressjs/express/security/advisories/GHSA-rv95-896h-c2vc",
+      "source": "security-advisories@github.com",
+      "tags": [
+       "Patch",
+       "Vendor Advisory"
+      ]
+     },
+     {
+      "url": "https://github.com/koajs/koa/issues/1800",
+      "source": "security-advisories@github.com",
+      "tags": [
+       "Issue Tracking"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2024-4577",
+    "sourceIdentifier": "security@php.net",
+    "published": "2024-06-09T20:15:09.550",
+    "lastModified": "2026-06-17T08:02:11.493",
+    "vulnStatus": "Analyzed",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "In PHP versions\u00a08.1.* before 8.1.29, 8.2.* before 8.2.20, 8.3.* before 8.3.8, when using Apache and PHP-CGI on Windows, if the system is set up to use certain code pages, Windows may use \"Best-Fit\" behavior to replace characters in command line given to\u00a0Win32 API functions. PHP CGI module may misinterpret those characters as PHP options, which may allow a malicious user to pass options to PHP binary being run, and thus reveal the source code of scripts, run arbitrary PHP code on the server, etc."
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "security@php.net",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "baseScore": 9.8,
+        "baseSeverity": "CRITICAL",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "HIGH",
+        "integrityImpact": "HIGH",
+        "availabilityImpact": "HIGH"
+       },
+       "exploitabilityScore": 3.9,
+       "impactScore": 5.9
+      },
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "baseScore": 9.8,
+        "baseSeverity": "CRITICAL",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "scope": "UNCHANGED",
+        "confidentialityImpact": "HIGH",
+        "integrityImpact": "HIGH",
+        "availabilityImpact": "HIGH"
+       },
+       "exploitabilityScore": 3.9,
+       "impactScore": 5.9
+      }
+     ],
+     "ssvcV203": [
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "ssvcData": {
+        "timestamp": "2024-06-15T03:55:28.430189Z",
+        "id": "CVE-2024-4577",
+        "options": [
+         {
+          "exploitation": "active"
+         },
+         {
+          "automatable": "yes"
+         },
+         {
+          "technicalImpact": "total"
+         }
+        ],
+        "role": "CISA Coordinator",
+        "version": "2.0.3"
+       }
+      }
+     ]
+    },
+    "configurations": [
+     {
+      "operator": "AND",
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:php:php:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "8.1.0",
+          "versionEndExcluding": "8.1.29",
+          "matchCriteriaId": "7DC2EEF8-834B-42A1-8DA3-0C2CF22A7070"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:php:php:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "8.2.0",
+          "versionEndExcluding": "8.2.20",
+          "matchCriteriaId": "A39988FF-D854-4277-9D66-6911AF371DD3"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:php:php:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "8.3.0",
+          "versionEndExcluding": "8.3.8",
+          "matchCriteriaId": "F579FFC1-4F81-4755-B14B-3AA73AC9FF7A"
+         }
+        ]
+       },
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": false,
+          "criteria": "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "A2572D17-1DE6-457B-99CC-64AFD54487EA"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "http://www.openwall.com/lists/oss-security/2024/06/07/1",
+      "source": "security@php.net",
+      "tags": [
+       "Mailing List",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "https://arstechnica.com/security/2024/06/php-vulnerability-allows-attackers-to-run-malicious-code-on-windows-servers/",
+      "source": "security@php.net",
+      "tags": [
+       "Exploit",
+       "Press/Media Coverage",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "https://blog.orange.tw/2024/06/cve-2024-4577-yet-another-php-rce.html",
+      "source": "security@php.net",
+      "tags": [
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "https://cert.be/en/advisory/warning-php-remote-code-execution-patch-immediately",
+      "source": "security@php.net",
+      "tags": [
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "https://devco.re/blog/2024/06/06/security-alert-cve-2024-4577-php-cgi-argument-injection-vulnerability-en/",
+      "source": "security@php.net",
+      "tags": [
+       "Exploit",
+       "Third Party Advisory"
+      ]
+     },
+     {
+      "url": "https://github.com/11whoami99/CVE-2024-4577",
+      "source": "security@php.net",
+      "tags": [
+       "Exploit"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

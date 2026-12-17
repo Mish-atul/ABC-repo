@@ -8,9 +8,7 @@ from typing import Any
 from urllib.parse import urljoin, urlsplit
 
 _PLACEHOLDER = re.compile(r"\$\{[^}]{0,200}\}")
-_JS_PATH = re.compile(
-    r"""["'`](/(?:api|rest|graphql|b2b|v\d+|services?|soap)(?:/[^"'`\s<>\\]{0,200})?)["'`?]"""
-)
+_JS_PATH = re.compile(r"""["'`](/(?:api|rest|graphql|b2b|v\d+|services?|soap)(?:/[^"'`\s<>\\]{0,200})?)["'`?]""")
 _JS_SPEC = re.compile(r"""["'`](/[\w./-]*(?:openapi|swagger|api-docs)[\w./-]*)["'`]""", re.I)
 _VERSION = re.compile(r"/(v\d+(?:\.\d+)?)(?:/|$)", re.I)
 HTTP_METHODS = {"get", "post", "put", "patch", "delete", "head", "options"}
@@ -21,6 +19,7 @@ class Page:
     title: str = ""
     links: list[str] = field(default_factory=list)
     scripts: list[str] = field(default_factory=list)
+    unprotected_scripts: list[str] = field(default_factory=list)
     resources: list[str] = field(default_factory=list)
     forms: list[tuple[str, str, list[str]]] = field(default_factory=list)  # method, action, field names
     text: str = ""
@@ -40,6 +39,8 @@ class _PageParser(HTMLParser):
             self.page.links.append(a["href"])
         elif tag == "script" and a.get("src"):
             self.page.scripts.append(a["src"])
+            if not a.get("integrity"):
+                self.page.unprotected_scripts.append(a["src"])
         elif tag in ("img", "iframe", "link") and (a.get("src") or a.get("href")):
             self.page.resources.append(a.get("src") or a["href"])
         elif tag == "form":
@@ -128,9 +129,7 @@ def parse_openapi(document: str) -> list[dict[str, Any]]:
             if method.lower() not in HTTP_METHODS or not isinstance(op, dict):
                 continue
             secured = bool(op["security"]) if "security" in op else global_security
-            names = [
-                str(p["name"])[:80] for p in op.get("parameters", []) if isinstance(p, dict) and "name" in p
-            ]
+            names = [str(p["name"])[:80] for p in op.get("parameters", []) if isinstance(p, dict) and "name" in p]
             out.append(
                 {
                     "method": method.upper(),

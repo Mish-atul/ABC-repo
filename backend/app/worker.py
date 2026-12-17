@@ -14,8 +14,10 @@ from . import __version__, logs
 from .config import get_settings
 from .db import SessionLocal, utcnow
 from .discovery.scanner import run_job
-from .models import ScanEvent, ScanJob, ServiceHeartbeat
-from .store import audit
+from .intel.refresh import refresh
+from .jobs import tick
+from .models import Notification, ScanEvent, ScanJob, ServiceHeartbeat
+from .store import audit, expire_evidence
 
 log = logging.getLogger("kavachsetu.worker")
 HEARTBEAT_STALE_SECONDS = 20
@@ -55,9 +57,7 @@ def recover_interrupted(db: Session) -> int:
 
 
 def claim(db: Session) -> ScanJob | None:
-    job_id = db.scalar(
-        select(ScanJob.id).where(ScanJob.status == "queued").order_by(ScanJob.created_at).limit(1)
-    )
+    job_id = db.scalar(select(ScanJob.id).where(ScanJob.status == "queued").order_by(ScanJob.created_at).limit(1))
     if job_id is None:
         return None
     now = utcnow()
@@ -78,6 +78,10 @@ def process_one(db: Session, **client_options: Any) -> ScanJob | None:
         return None
     log.info("job started", extra={"job_id": job.id, "event": "job.started"})
     run_job(db, job, **client_options)
+    refresh(db, job.organisation_id)
+    if job.status in ("stopped", "failed", "interrupted"):
+        message = f"Scan {job.status}: {job.stop_reason}"
+        db.add(Notification(organisation_id=job.organisation_id, kind="scan", message=message, link=f"/jobs/{job.id}"))
     audit(
         db,
         actor="scan-worker",
@@ -93,6 +97,22 @@ def process_one(db: Session, **client_options: Any) -> ScanJob | None:
     db.commit()
     log.info("job finished", extra={"job_id": job.id, "event": "job.finished", "outcome": job.status})
     return job
+
+
+def housekeeping(db: Session) -> None:
+    removed = expire_evidence(db, get_settings().evidence_retention_days)
+    if removed:
+        summary = f"Removed the content of {removed} old evidence records"
+        audit(
+            db,
+            actor="scan-worker",
+            actor_type="worker",
+            action="evidence.expired",
+            object_type="evidence",
+            object_id="retention",
+            summary=summary,
+        )
+    db.commit()
 
 
 def main() -> None:
@@ -113,14 +133,19 @@ def main() -> None:
     threading.Thread(target=keep_beating, daemon=True).start()
     log.info("worker ready")
     last_recovery = time.monotonic()
+    last_cleanup = float("-inf")
     while not stopping.is_set():
         with SessionLocal() as db:
+            tick(db)
             state["now"] = "busy"
             worked = process_one(db)
             state["now"] = "idle"
             if time.monotonic() - last_recovery > 30:
                 recover_interrupted(db)
                 last_recovery = time.monotonic()
+            if time.monotonic() - last_cleanup > 86_400:
+                housekeeping(db)
+                last_cleanup = time.monotonic()
         if worked is None:
             stopping.wait(1)
     with SessionLocal() as db:
